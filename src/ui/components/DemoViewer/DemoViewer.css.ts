@@ -54,6 +54,7 @@ export const stageArea = style({
 export const viewportShell = style({
 	minHeight: '100%',
 	display: 'grid',
+	gridTemplateColumns: 'minmax(0, 1fr)',
 	placeItems: 'center',
 	padding: `${vars.spacing.lg} 0 ${vars.spacing.xxl}`,
 	'@media': {

@@ -123,7 +123,7 @@ function unfilter(raw, width, height, bytesPerPixel) {
 	return out;
 }
 
-function decodePng(buffer) {
+export function decodePng(buffer) {
 	const chunks = readChunks(buffer);
 	const header = chunks.find((chunk) => chunk.type === 'IHDR');
 	if (!header) throw new Error('PNG is missing an IHDR chunk.');
@@ -234,7 +234,7 @@ function filterScanline(cur, prev, stride, bytesPerPixel) {
 	return best;
 }
 
-function encodePng(width, height, rgba) {
+export function encodePng(width, height, rgba) {
 	const bytesPerPixel = 4;
 	const stride = width * bytesPerPixel;
 	const filtered = Buffer.alloc((stride + 1) * height);
@@ -606,9 +606,11 @@ function main() {
 	console.log(`Wrote ${path.relative(PACKAGE_ROOT, OUTPUT_META)}`);
 }
 
-try {
-	main();
-} catch (error) {
-	console.error(error);
-	process.exit(1);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	try {
+		main();
+	} catch (error) {
+		console.error(error);
+		process.exitCode = 1;
+	}
 }

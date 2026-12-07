@@ -82,6 +82,7 @@ const ExampleRunner: Component<DemoViewerProps> = (props) => {
   const [progress, setProgress] = createSignal(0);
   const [message, setMessage] = createSignal('');
   const [multiplayerLobbyRev, setMultiplayerLobbyRev] = createSignal(0);
+  const showLoadingOverlay = () => loading() && appStore.activeExample?.id !== 'zuchons-watch';
 
   const isMobileLayout = () => props.layout === 'mobile';
   const screenshotMode = createMemo(() =>
@@ -172,7 +173,8 @@ const ExampleRunner: Component<DemoViewerProps> = (props) => {
     activeExample.load().then((gameModule) => {
       if (generation !== demoLoadGeneration) return;
       setExample(gameModule.default());
-      editorEvents.emit({ type: 'debug', payload: { enabled: true } });
+      // In play mode the stage owns pointer input, including native HUD buttons.
+      editorEvents.emit({ type: 'debug', payload: { enabled: activeExample.section !== 'Game Demos' } });
     });
   });
 
@@ -208,7 +210,7 @@ const ExampleRunner: Component<DemoViewerProps> = (props) => {
                   viewport-profile={demoViewportStore.viewportProfile}
                 />
               </Show>
-              <Show when={loading()}>
+              <Show when={showLoadingOverlay()}>
                 <div class={styles.loadingOverlay} data-demo-loading-overlay>
                   <div class={styles.loadingContent}>
                     <div class={styles.loadingTitle}>Loading...</div>
@@ -249,7 +251,7 @@ const ExampleRunner: Component<DemoViewerProps> = (props) => {
                     <Show when={showMultiplayerLobby()}>
                       <MultiplayerLobby />
                     </Show>
-                    <Show when={loading()}>
+                    <Show when={showLoadingOverlay()}>
                       <div
                         class={styles.loadingOverlay}
                         data-demo-loading-overlay
@@ -289,7 +291,7 @@ const ExampleRunner: Component<DemoViewerProps> = (props) => {
                 <Show when={showMultiplayerLobby()}>
                   <MultiplayerLobby />
                 </Show>
-                <Show when={loading()}>
+                <Show when={showLoadingOverlay()}>
                   <div class={styles.loadingOverlay} data-demo-loading-overlay>
                     <div class={styles.loadingContent}>
                       <div class={styles.loadingTitle}>Loading...</div>

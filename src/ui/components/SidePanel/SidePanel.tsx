@@ -7,7 +7,11 @@ import * as styles from './SidePanel.css';
 const SidePanel: Component = () => {
   return (
     <aside
-      class={`${styles.sidePanel} ${!appStore.sidePanelOpen ? styles.sidePanelClosed : ''}`}
+      class={styles.sidePanel}
+      classList={{
+        [styles.sidePanelClosed]: !appStore.sidePanelOpen,
+        [styles.docked]: appStore.sidePanelOpen && appStore.activeExample?.section === 'Game Demos',
+      }}
       data-side-panel
     >
       <HeaderSearch />

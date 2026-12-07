@@ -1,4 +1,5 @@
 import { Game } from '@zylem/game-lib/core';
+import { gameTitle as zuchonsWatchTitle } from './demos/zuchons-watch/names';
 import {
 	getDemoRoutePath,
 	getDemoRouteSlug,
@@ -68,6 +69,7 @@ const PREDEFINED_ORDER = {
 		'architecture-test',
 	],
 	'Game Demos': [
+		'zuchons-watch',
 		'3d-asteroids',
 		'3d-space-invaders',
 	],
@@ -111,7 +113,7 @@ const allExamples = Object.entries(allModules)
 
 		// Create a readable name from the ID
 		// e.g., basic -> Basic, 3d-asteroids -> 3d Asteroids
-		const name = id
+		const name = id === 'zuchons-watch' ? zuchonsWatchTitle : id
 			.split('-')
 			.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
 			.join(' ');

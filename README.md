@@ -24,6 +24,18 @@ Vite serves the app on [http://localhost:9001](http://localhost:9001) by default
 
 Run `pnpm build` followed by `pnpm preview` to try the production bundle locally. On localhost, Vite proxies demo assets through `/cdn`. The deployed gallery loads them directly from the CDN.
 
+### Zuchon's Watch
+
+Open **Game Demos → Zuchon's Watch** and choose **New game** or press Enter. Move with ←/→ or A/D and hold ↑ or Space for a higher jump. On touchscreens, use the stick and A. Click **Sound** or press M to toggle music and effects. [Play locally](http://localhost:9001/demos/zuchons-watch)
+
+During either course, choose **Level Mesh** to edit the current level. The toolbar keeps the side view, the live actors and collected coins in their current state. Use the camera menu to choose another view.
+
+Harbor Approach runs for 48 tiles and holds 12 coins. Near the flag, the game prefetches the 96-tile Copper Coast and its 24 coins. At the gate, gameplay pauses and the Zuchon idles as a black iris closes around it. The iris opens on the next spawn once the course is ready. Reach the lighthouse door for **You Win**. Both courses share three lives. Spikes, crabs and pits cost a life, and Copper Coast has a checkpoint. Losing the last life opens **Game Over**. Play again resets both courses. [Harbor Approach map](public/beacon-run/harbor-approach.tmj) · [Copper Coast map](public/beacon-run/copper-coast.tmj)
+
+`sprites.png` has eight columns and two rows. The two HUD portraits preserve the frame proportions. After editing `public/beacon-run/tiles.png`, run `pnpm run build:beacon-tiles` to regenerate the padded 160 × 160 tiles both maps use. [Sprite dimensions](src/demos/zuchons-watch/art.ts) · [Shared tileset](public/beacon-run/copper-coast.tsj) · [Tile packing script](repo-actions/build-beacon-tiles.mjs)
+
+To recreate Zuchon's Watch as an editable local Creator project, run `pnpm run creator:zuchons-watch`. The importer converts both Tiled courses into native stage modules that you can edit, save and play in Level Builder. [Creator setup and authoring notes](src/demos/zuchons-watch/CREATOR.md)
+
 ### Multiplayer (optional)
 
 ```bash
@@ -50,7 +62,7 @@ Published `@zylem/*` packages:
 - `@zylem/assets`
 - `@zylem/bridge` (direct for Vite/pnpm resolution; also used transitively by game-lib/editor)
 
-The gallery and editor share `@zylem/game-lib@0.11.2`. Third Person Test uses `@zylem/behaviors@0.9.3` and `@zylem/runtime@0.8.19` for its dynamic capsule on Rapier 0.36.1. The published `@zylem/editor@0.9.14` still declares a `^0.9.15` game-lib peer, so pnpm reports a warning. The patch for `@zylem/ui@0.9.12` guards empty slider values.
+The gallery uses `@zylem/game-lib@0.12.6` and `@zylem/editor@0.10.2` for native Tiled level import and editing. Its Tiled map types come from `@zylem/bridge@0.10.2`. Jump-through platforms and ledge jump timing use `@zylem/behaviors@0.9.5` and `@zylem/runtime@0.9.2`. The patch for `@zylem/ui@0.9.12` guards empty slider values.
 
 Local engine iteration uses the polyrepo manager (`zw link`) against sibling checkouts under `zylem-projects/`.
 

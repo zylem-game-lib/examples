@@ -25,23 +25,32 @@ test.describe('<zylem-editor> web component', () => {
     await expect(toggleButton).toHaveAttribute('type', 'button');
   });
 
-  test('opens the toolbar when the editor launcher is clicked', async ({ page }) => {
+  test('shows both desktop toolbars by default', async ({ page }) => {
     const editor = page.locator('zylem-editor');
-    const toggleButton = editor.locator('#zylem-editor-toggle');
-    
-    await toggleButton.click();
-    await expect(editor.getByRole('toolbar')).toBeVisible();
+    await expect(editor.getByRole('toolbar', { name: 'Common toolbar' })).toBeVisible();
+    await expect(editor.getByRole('toolbar', { name: 'Options toolbar' })).toBeVisible();
   });
 
-  test('closes the toolbar when the editor launcher is clicked again', async ({ page }) => {
+  test('the launcher closes and reopens the toolbar', async ({ page }) => {
     const editor = page.locator('zylem-editor');
     const toggleButton = editor.locator('#zylem-editor-toggle');
-
-    await toggleButton.click();
-
-    const toolbar = editor.getByRole('toolbar');
+    const toolbar = editor.getByRole('toolbar', { name: 'Common toolbar' });
     await expect(toolbar).toBeVisible();
     await toggleButton.click();
     await expect(toolbar).toBeHidden();
+    await toggleButton.click();
+    await expect(toolbar).toBeVisible();
+  });
+
+  test('returns from Level Mesh to Stage Editor in a playable demo', async ({ page }) => {
+    await page.goto('/demos/zuchons-watch');
+    const editor = page.locator('zylem-editor');
+    const stage = editor.getByRole('button', { name: 'Stage Editor', exact: true });
+    const launcher = editor.locator('#zylem-editor-toggle');
+    await expect(launcher).toBeVisible();
+    if (!(await stage.isVisible())) await launcher.click();
+    await editor.getByRole('button', { name: 'Level Mesh', exact: true }).click();
+    await stage.click();
+    await expect(stage).toHaveAttribute('aria-pressed', 'true');
   });
 });

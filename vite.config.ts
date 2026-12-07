@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import glsl from 'vite-plugin-glsl';
 import solidPlugin from 'vite-plugin-solid';
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
@@ -11,8 +11,26 @@ import { fileURLToPath } from 'url';
 import { zylemVersionsPlugin } from './node_modules/@zylem/ui/vite/index.ts';
 import { Agent } from 'https';
 import { Resolver } from 'dns';
+import { countLevelCoins } from './src/demos/zuchons-watch/coins';
+import { courses, readCourse } from './repo-actions/read-zuchons-watch-course';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Ship the HUD's total without sending the second Tiled map to the title screen.
+const coinTotalModule = 'virtual:zuchons-watch-coin-total';
+const beaconCoinTotal: Plugin = {
+	name: 'zuchons-watch-coin-total',
+	resolveId(id) {
+		if (id === coinTotalModule) return '\0' + id;
+	},
+	async load(id) {
+		if (id !== '\0' + coinTotalModule) return;
+		let total = 0;
+		for (const name of courses)
+			total += countLevelCoins(await readCourse(name, { watch: file => this.addWatchFile(file) }));
+		return 'export const coinTotal = ' + total;
+	},
+};
 
 // game-lib's worker and Three's loaders resolve files relative to their own
 // modules. Prebundle the engine's other imports, including its CommonJS deps.
@@ -111,7 +129,7 @@ const shouldOpenBrowser = !(
 );
 
 export default defineConfig({
-	plugins: [zylemVersionsPlugin(__dirname), glsl(), vanillaExtractPlugin(), solidPlugin()] as any,
+	plugins: [zylemVersionsPlugin(__dirname), beaconCoinTotal, glsl(), vanillaExtractPlugin(), solidPlugin()] as any,
 	build: {
 		target: 'esnext',
 	},

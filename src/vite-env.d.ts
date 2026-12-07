@@ -30,3 +30,7 @@ declare module '*.wasm?url' {
 declare module 'virtual:zylem-versions' {
     export const ZYLEM_PACKAGE_VERSIONS: Record<string, string>;
 }
+
+declare module 'virtual:zuchons-watch-coin-total' {
+    export const coinTotal: number;
+}
