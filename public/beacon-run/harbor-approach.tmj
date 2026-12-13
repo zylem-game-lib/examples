@@ -10,7 +10,7 @@
   "tilewidth": 160,
   "tileheight": 160,
   "nextlayerid": 3,
-  "nextobjectid": 20,
+  "nextobjectid": 22,
   "tilesets": [
     {
       "firstgid": 1,
@@ -73,7 +73,9 @@
         {"id":16,"name":"coin-10","type":"Entity","x":5040.0,"y":1016.0,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-coin"}]},
         {"id":17,"name":"coin-11","type":"Entity","x":5904.0,"y":1208.0,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-coin"}]},
         {"id":18,"name":"coin-12","type":"Entity","x":6480.0,"y":1472.0,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-coin"}]},
-        {"id":19,"name":"coast-ahead","type":"Zone","x":5280,"y":0,"width":2240,"height":1600,"rotation":0,"visible":true,"properties":[{"name":"action","type":"string","value":"preload"}]}
+        {"id":19,"name":"coast-ahead","type":"Zone","x":5280,"y":0,"width":2240,"height":1600,"rotation":0,"visible":true,"properties":[{"name":"action","type":"string","value":"preload"}]},
+        {"id":20,"name":"harbor-barrel-1","type":"Entity","x":2160,"y":1523.2,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-barrel"},{"name":"pushLeft","type":"float","value":1},{"name":"pushRight","type":"float","value":2.5}]},
+        {"id":21,"name":"harbor-block-1","type":"Entity","x":4400,"y":1520,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-block"}]}
       ]
     }
   ]

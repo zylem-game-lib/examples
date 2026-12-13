@@ -1,6 +1,7 @@
 import { Howl } from '@zylem/game-lib/audio';
 import { getGlobal, setGlobal } from '@zylem/game-lib/globals';
 import { art } from './art';
+import { getCharacter } from './characters';
 
 // Offset and duration in milliseconds within effects.wav.
 const cues = {
@@ -12,29 +13,34 @@ export function createSound() {
 	const effects = new Howl({ src: [art('effects.wav')], format: ['wav'], sprite: cues, volume: 0.58 });
 	let music: Howl | undefined;
 	let musicId: number | undefined;
-	let onCourse = false;
+	let track: string | undefined;
 
 	function sync() {
-		if (!onCourse || getGlobal('muted') || document.hidden) {
+		if (!track || getGlobal('muted') || document.hidden) {
 			if (musicId !== undefined && music?.playing(musicId)) music.pause(musicId);
 			return;
 		}
-		music ??= new Howl({ src: [art('copper-coast.flac')], format: ['flac'], loop: true, volume: 0.28, onload: sync });
+		music ??= new Howl({ src: [art(track)], format: ['flac'], loop: true, volume: 0.28, onload: sync });
 		if (music.state() === 'loaded' && !music.playing(musicId)) musicId = music.play(musicId);
 	}
+
+	function course(active: boolean) {
+		const next = active ? getCharacter(getGlobal<string>('character')).music : undefined;
+		// Keep the same playback position through the gate between courses.
+		if (track === next) return;
+		music?.unload();
+		music = undefined;
+		musicId = undefined;
+		track = next;
+		sync();
+	}
+
 	document.addEventListener('visibilitychange', sync);
 	return {
 		play(cue: keyof typeof cues) {
 			if (!getGlobal('muted') && (effects.state() === 'loaded' || cue === 'start')) effects.play(cue);
 		},
-		course(active: boolean) {
-			onCourse = active;
-			if (!active && musicId !== undefined) {
-				music?.stop(musicId);
-				musicId = undefined;
-			}
-			sync();
-		},
+		course,
 		toggle() {
 			setGlobal('muted', !getGlobal('muted'));
 		},
@@ -44,9 +50,8 @@ export function createSound() {
 			sync();
 		},
 		dispose() {
-			onCourse = false;
 			document.removeEventListener('visibilitychange', sync);
-			music?.unload();
+			course(false);
 			effects.unload();
 		},
 	};

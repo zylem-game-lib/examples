@@ -32,17 +32,23 @@ function textOf(host: Locator, name: string) {
 	}, name);
 }
 
-async function buttonCenter(host: Locator, name: string) {
-	await expect.poll(() => textOf(host, name)).toBeTruthy();
+async function entityCenter(host: Locator, name: string) {
+	await expect.poll(() => host.evaluate((element, name) =>
+		Boolean((element as ZylemGameElement).game?.getCurrentStage()?.getEntityByName(name)), name)).toBe(true);
 	return host.evaluate((element, name) => {
-		const button = (element as ZylemGameElement).game!.getCurrentStage()!.getEntityByName(name) as ZylemText;
-		const rect = button.getScreenRect()!;
+		const entity = (element as ZylemGameElement).game!.getCurrentStage()!.getEntityByName(name) as ZylemText | ZylemRect;
+		const rect = entity.getScreenRect()!;
 		const bounds = element.shadowRoot!.querySelector('canvas')!.getBoundingClientRect();
 		return {
 			x: bounds.left + bounds.width * (rect.left + rect.width / 2),
 			y: bounds.top + bounds.height * (rect.top + rect.height / 2),
 		};
 	}, name);
+}
+
+async function buttonCenter(host: Locator, name: string) {
+	await expect.poll(() => textOf(host, name)).toBeTruthy();
+	return entityCenter(host, name);
 }
 
 async function interactive(host: Locator) {
@@ -55,9 +61,36 @@ async function clickButton(page: Page, host: Locator, name: string) {
 	await page.mouse.click(x, y);
 }
 
-async function start(page: Page) {
+async function clickEntity(page: Page, host: Locator, name: string) {
+	await interactive(host);
+	const { x, y } = await entityCenter(host, name);
+	await page.mouse.click(x, y);
+}
+
+async function collapseEditorPanel(page: Page) {
+	const panel = page.locator('zylem-editor').getByRole('button', { name: 'Panel', exact: true });
+	if (await panel.isVisible() && (await panel.getAttribute('aria-pressed')) === 'true') {
+		await panel.click();
+	}
+}
+
+async function openCharacterSelect(page: Page) {
 	const host = gameHost(page);
 	await clickButton(page, host, 'New game');
+	await expect.poll(() => textOf(host, 'Heading')).toBe('Choose your Zuchon');
+	await interactive(host);
+	return host;
+}
+
+async function start(page: Page, characterId?: string) {
+	const host = await openCharacterSelect(page);
+	if (characterId) {
+		await clickEntity(page, host, 'Card ' + characterId);
+		await expect.poll(() => host.evaluate((element, id) =>
+			((element as ZylemGameElement).game!.getCurrentStage()!.getEntityByName('Card ' + id) as ZylemRect).options.strokeWidth,
+		characterId)).toBe(3);
+	}
+	await clickButton(page, host, 'Start');
 	await expect.poll(() => textOf(host, 'Course')).toBe('1 / Harbor Approach');
 	await interactive(host);
 	return host;
@@ -109,6 +142,7 @@ test('the game can start muted and resume its music alongside gameplay effects',
 		stops: performance.getEntriesByName('beacon-music-stop').length,
 	}));
 	await page.goto('/demos/zuchons-watch');
+	await collapseEditorPanel(page);
 	const host = gameHost(page);
 	await expect.poll(() => textOf(host, 'Sound')).toBe('Sound on');
 	await page.keyboard.press('m', { delay: 120 });
@@ -147,10 +181,9 @@ test('the original game link opens the renamed title and gallery entry', async (
 
 test('both courses reveal the coin and crab artwork before the first gameplay update', async ({ page }) => {
 	await page.goto('/demos/zuchons-watch?screenshot');
-	const host = gameHost(page);
-	await expect.poll(() => textOf(host, 'New game')).toBeTruthy();
+	const host = await openCharacterSelect(page);
 	for (const { enter, ...counts } of [
-		{ enter: () => clickButton(page, host, 'New game'), coins: 12, crabs: 1 },
+		{ enter: () => clickButton(page, host, 'Start'), coins: 12, crabs: 1 },
 		{ enter: () => reach(host, 'harbor-gate'), coins: 24, crabs: 3 },
 	]) {
 		const firstFrame = host.evaluate(async (element, counts) => {
@@ -184,19 +217,22 @@ test('the game draws the level actors and HUD icons at the sprite sheet frame ra
 	const host = await start(page);
 	const ratios = await host.evaluate(element => {
 		const stage = (element as ZylemGameElement).game!.getCurrentStage()!;
-		const actors = ['Zuchon', 'shore-crab-1', 'coin-01'].map(name => {
+		const spriteRatio = (name: string) => {
 			const entity = stage.getEntityByName(name) as ZylemSprite;
 			const size = entity.group!.getObjectByProperty('isSprite', true)!.scale;
 			return size.x / size.y;
-		});
-		const icons = ['zuchon icon', 'coin icon'].map(name => {
+		};
+		const iconRatio = (name: string) => {
 			const icon = stage.getEntityByName(name) as ZylemRect;
 			return icon.getWidth() / icon.getHeight();
-		});
-		return [...actors, ...icons];
+		};
+		return {
+			zuchon: [spriteRatio('Zuchon'), iconRatio('zuchon icon')],
+			shared: [spriteRatio('shore-crab-1'), spriteRatio('coin-01'), iconRatio('coin icon')],
+		};
 	});
-	expect(ratios).toHaveLength(5);
-	for (const ratio of ratios) expect(ratio).toBeCloseTo((2172 / 8) / (724 / 2), 2);
+	for (const ratio of ratios.zuchon) expect(ratio).toBeCloseTo(1, 2);
+	for (const ratio of ratios.shared) expect(ratio).toBeCloseTo((2172 / 8) / (724 / 2), 2);
 });
 
 test('the game leaves the transparent edge of a terrain tile clear', async ({ page }) => {
@@ -455,6 +491,9 @@ test('coins and lives cross the harbor gate, the lighthouse wins, and replay sta
 	await expect.poll(() => textOf(host, 'Heading')).toBe('You Win');
 	expect(await textOf(host, 'Final coins')).toBe('2 / 36 coins');
 	await clickButton(page, host, 'Play again');
+	await expect.poll(() => textOf(host, 'Heading')).toBe('Choose your Zuchon');
+	await clickButton(page, host, 'Start');
+	await expect.poll(() => textOf(host, 'Course')).toBe('1 / Harbor Approach');
 	await expect.poll(() => textOf(host, 'Coins')).toBe('0/36');
 	expect(await textOf(host, 'Lives')).toBe('3');
 	await reach(host, 'harbor-gate');
@@ -468,6 +507,9 @@ for (const level of [1, 2]) {
 		await page.goto('/demos/zuchons-watch');
 		const host = gameHost(page);
 		await expect.poll(() => textOf(host, 'New game')).toBeTruthy();
+		await page.keyboard.press('Enter', { delay: 120 });
+		await expect.poll(() => textOf(host, 'Heading')).toBe('Choose your Zuchon');
+		await interactive(host);
 		await page.keyboard.press('Enter', { delay: 120 });
 		await expect.poll(() => textOf(host, 'Course')).toBe('1 / Harbor Approach');
 		if (level === 2) {
@@ -484,6 +526,9 @@ for (const level of [1, 2]) {
 		await reach(host, 'undertow');
 		await expect.poll(() => textOf(host, 'Heading')).toBe('Game Over');
 		expect(await textOf(host, 'Final coins')).toBe('1 / 36 coins');
+		await interactive(host);
+		await page.keyboard.press('Enter', { delay: 120 });
+		await expect.poll(() => textOf(host, 'Heading')).toBe('Choose your Zuchon');
 		await interactive(host);
 		await page.keyboard.press('Enter', { delay: 120 });
 		await expect.poll(() => textOf(host, 'Course')).toBe('1 / Harbor Approach');
@@ -503,20 +548,30 @@ test('the native menu responds to touch in the mobile playfield', async ({ brows
 		await expect.poll(() => textOf(host, 'Sound')).toBe('Sound off');
 		const button = await buttonCenter(host, 'New game');
 		await page.touchscreen.tap(button.x, button.y);
+		await expect.poll(() => textOf(host, 'Heading')).toBe('Choose your Zuchon');
+		await interactive(host);
+		const card = await entityCenter(host, 'Card pachuca');
+		await page.touchscreen.tap(card.x, card.y);
+		const startBtn = await buttonCenter(host, 'Start');
+		await page.touchscreen.tap(startBtn.x, startBtn.y);
 		await expect.poll(() => textOf(host, 'Course')).toBe('1 / Harbor Approach');
+		const activeSheet = await host.evaluate(element =>
+			(element as ZylemGameElement).game!.getCurrentStage()!.getEntityByName('Zuchon')!.options.sheet?.file);
+		expect(activeSheet).toContain('zuchon-pachuca.png');
 	} finally { await page.close(); }
 });
 
-test('the title can retry an unavailable Tiled course', async ({ page }) => {
+test('character select can retry an unavailable Tiled course', async ({ page }) => {
 	let available = false;
 	await page.route('**/beacon-run/harbor-approach.tmj', route => available ?
 		route.continue() : route.fulfill({ status: 503, body: 'Unavailable' }));
 	await page.goto('/demos/zuchons-watch');
-	const host = gameHost(page);
-	await clickButton(page, host, 'New game');
+	const host = await openCharacterSelect(page);
+	await clickButton(page, host, 'Start');
 	await expect.poll(() => textOf(host, 'Notice')).toContain('Try again');
 	available = true;
-	await start(page);
+	await clickButton(page, host, 'Start');
+	await expect.poll(() => textOf(host, 'Course')).toBe('1 / Harbor Approach');
 	await expect.poll(() => textOf(host, 'Coins')).toBe('0/36');
 });
 
@@ -583,7 +638,7 @@ test('the gate freezes gameplay, animates the Zuchon, and covers a delayed Coppe
 		});
 		const blends = () => page.evaluate(() => performance.getEntriesByName('stage-blend').length);
 		await start(page);
-		expect(await blends()).toBe(1);
+		expect(await blends()).toBe(2);
 		expect(coastRequests).toBe(0);
 		await reach(host, 'coast-ahead');
 		await expect.poll(() => coastRequests).toBe(1);
@@ -651,7 +706,7 @@ test('the gate freezes gameplay, animates the Zuchon, and covers a delayed Coppe
 			})).toBeGreaterThan(opening.spawnX + 0.1);
 		} finally { await page.keyboard.up('ArrowRight'); }
 		await expect.poll(() => textOf(host, 'Course')).toBe('2 / Copper Coast');
-		await expect.poll(blends).toBe(2);
+		await expect.poll(blends).toBe(3);
 		expect(coastRequests).toBe(1);
 		expect(await page.evaluate(() => performance.getEntriesByName('gallery-loading-bar').length)).toBe(0);
 		await page.goto('/demos/empty-game');
@@ -675,4 +730,379 @@ test('the harbor gate can retry after Copper Coast fails to load', async ({ page
 	await reach(host, 'harbor-gate');
 	await expect.poll(() => textOf(host, 'Course')).toBe('2 / Copper Coast');
 	expect(await textOf(host, 'Coins')).toBe('1/36');
+});
+
+test('character select lets players pick another Zuchon by keyboard or click, keeps it across levels, and switches on replay', async ({ page }) => {
+	await page.goto('/demos/zuchons-watch');
+	await collapseEditorPanel(page);
+	const host = await openCharacterSelect(page);
+
+	const selectedCharacter = () => host.evaluate(element =>
+		(element as ZylemGameElement).game!.getCurrentStage()!.getEntityByName('Card captain')
+			? (['captain', 'zoot-suit-rival', 'green-astronaut', 'princess', 'pachuca', 'purple-astronaut'] as const)
+				.find(id => ((element as ZylemGameElement).game!.getCurrentStage()!.getEntityByName('Card ' + id) as ZylemRect).options.strokeWidth === 3)
+			: null);
+	const courseHeroAssets = () => host.evaluate(element => {
+		const stage = (element as ZylemGameElement).game!.getCurrentStage()!;
+		const runner = stage.getEntityByName('Zuchon') as ZylemSprite;
+		const icon = stage.getEntityByName('zuchon icon') as ZylemRect;
+		return { sheet: runner.options.sheet?.file, icon: icon.options.image };
+	});
+
+	await expect.poll(selectedCharacter).toBe('captain');
+	await expect.poll(() => textOf(host, 'Character summary')).toContain('Breaks blocks');
+	// Navigate 3x2 grid by keyboard: Captain (0,0) -> right -> Zoot Suit Rival (1,0) -> down -> Pachuca (1,1).
+	await page.keyboard.press('ArrowRight', { delay: 80 });
+	await expect.poll(selectedCharacter).toBe('zoot-suit-rival');
+	await expect.poll(() => textOf(host, 'Character summary')).toContain('Long coyote time');
+	await page.keyboard.press('ArrowDown', { delay: 80 });
+	await expect.poll(selectedCharacter).toBe('pachuca');
+
+	// Click Princess card and start with Enter.
+	await clickEntity(page, host, 'Card princess');
+	await expect.poll(selectedCharacter).toBe('princess');
+	await expect.poll(() => textOf(host, 'Character summary')).toContain('Floaty fall');
+	await page.keyboard.press('Enter', { delay: 120 });
+	await expect.poll(() => textOf(host, 'Course')).toBe('1 / Harbor Approach');
+	await interactive(host);
+
+	const harborAssets = await courseHeroAssets();
+	expect(harborAssets.sheet).toContain('zuchon-princess.png');
+	expect(harborAssets.icon).toContain('zuchon-princess-icon.png');
+
+	// Selected Zuchon persists into Copper Coast.
+	await reach(host, 'harbor-gate');
+	await expect.poll(() => textOf(host, 'Course')).toBe('2 / Copper Coast');
+	await interactive(host);
+	const coastAssets = await courseHeroAssets();
+	expect(coastAssets.sheet).toContain('zuchon-princess.png');
+	expect(coastAssets.icon).toContain('zuchon-princess-icon.png');
+
+	// Replay returns to Character Select with Princess still selected, and allows switching to Purple Astronaut.
+	await reach(host, 'lighthouse-door');
+	await expect.poll(() => textOf(host, 'Heading')).toBe('You Win');
+	await clickButton(page, host, 'Play again');
+	await expect.poll(() => textOf(host, 'Heading')).toBe('Choose your Zuchon');
+	await interactive(host);
+	await expect.poll(selectedCharacter).toBe('princess');
+
+	await clickEntity(page, host, 'Card purple-astronaut');
+	await expect.poll(selectedCharacter).toBe('purple-astronaut');
+	await clickButton(page, host, 'Start');
+	await expect.poll(() => textOf(host, 'Course')).toBe('1 / Harbor Approach');
+	await interactive(host);
+	const replayAssets = await courseHeroAssets();
+	expect(replayAssets.sheet).toContain('zuchon-purple-astronaut.png');
+	expect(replayAssets.icon).toContain('zuchon-purple-astronaut-icon.png');
+});
+
+async function measureHorizontalTravel(page: Page, host: Locator, moveKey: string, run: boolean) {
+	await host.evaluate(async element => {
+		const game = (element as ZylemGameElement).game!;
+		await game.pause();
+		const runner = game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite;
+		runner.resetVelocity();
+		runner.setPosition(2.4, -9.25, 0);
+		for (let i = 0; i < 12; i++) game.step(1 / 60);
+	});
+	const startX = await host.evaluate(element =>
+		((element as ZylemGameElement).game!.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite).getPosition()!.x);
+	if (run) await page.keyboard.down('Shift');
+	await page.keyboard.down(moveKey);
+	try {
+		const endX = await host.evaluate(element => {
+			const game = (element as ZylemGameElement).game!;
+			for (let i = 0; i < 30; i++) game.step(1 / 60);
+			return (game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite).getPosition()!.x;
+		});
+		return endX - startX;
+	} finally {
+		await page.keyboard.up(moveKey);
+		if (run) await page.keyboard.up('Shift');
+		await host.evaluate(element => (element as ZylemGameElement).game!.resume());
+	}
+}
+
+test('Shift run boosts speed, and Zoot Suit Rival & Pachuca have wider walk-run variance and longer coyote time', async ({ page }) => {
+	await page.goto('/demos/zuchons-watch?screenshot');
+	const captainHost = await start(page, 'captain');
+	const captainWalk = await measureHorizontalTravel(page, captainHost, 'ArrowRight', false);
+	const captainRun = await measureHorizontalTravel(page, captainHost, 'ArrowRight', true);
+	const captainShiftD = await measureHorizontalTravel(page, captainHost, 'd', true);
+	expect(captainRun).toBeGreaterThan(captainWalk * 1.25);
+	expect(Math.abs(captainShiftD - captainRun)).toBeLessThan(0.25);
+
+	for (const id of ['zoot-suit-rival', 'pachuca'] as const) {
+		await page.goto('/demos/zuchons-watch?screenshot');
+		const host = await start(page, id);
+		const walk = await measureHorizontalTravel(page, host, 'ArrowRight', false);
+		const run = await measureHorizontalTravel(page, host, 'ArrowRight', true);
+		expect(walk).toBeLessThan(captainWalk * 0.92);
+		expect(run).toBeGreaterThan(captainRun * 1.08);
+		expect(run / walk).toBeGreaterThan((captainRun / captainWalk) * 1.25);
+
+		// Longer coyote time (0.36s): still jumps after 20 ticks (0.333s) off the crate lip where Captain failed at 16 ticks.
+		await host.evaluate(element => (element as ZylemGameElement).game!.pause());
+		try {
+			const crateY = await host.evaluate(element => {
+				const game = (element as ZylemGameElement).game!;
+				const runner = game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite;
+				runner.setPosition(31.8, -6, 0);
+				for (let i = 0; i < 110; i++) game.step(1 / 60);
+				return runner.getPosition()!.y;
+			});
+			await page.keyboard.down('ArrowRight');
+			const pressY = await host.evaluate((element, crateY) => {
+				const game = (element as ZylemGameElement).game!;
+				const runner = game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite;
+				const stillOnTop = () => runner.getPosition()!.y >= crateY - 0.02;
+				for (let i = 0; i < 45 && stillOnTop(); i++) game.step(1 / 60);
+				if (stillOnTop()) throw new Error('Runner did not leave the crate');
+				for (let i = 0; i < 20; i++) game.step(1 / 60);
+				return runner.getPosition()!.y;
+			}, crateY);
+			await page.keyboard.down('ArrowUp');
+			const afterY = await host.evaluate(element => {
+				const game = (element as ZylemGameElement).game!;
+				for (let i = 0; i < 5; i++) game.step(1 / 60);
+				return (game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite).getPosition()!.y;
+			});
+			expect(afterY).toBeGreaterThan(pressY);
+		} finally {
+			await page.keyboard.up('ArrowUp');
+			await page.keyboard.up('ArrowRight');
+			await host.evaluate(element => (element as ZylemGameElement).game!.resume());
+		}
+	}
+});
+
+test('Purple Astronaut can double jump in mid-air and Green Astronaut jumps higher than Captain', async ({ page }) => {
+	async function measureSingleJumpHeight(id: string) {
+		await page.goto('/demos/zuchons-watch?screenshot');
+		const host = await start(page, id);
+		const ground = await host.evaluate(async element => {
+			const game = (element as ZylemGameElement).game!;
+			await game.pause();
+			const runner = game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite;
+			runner.setPosition(3.2, -9.25, 0);
+			for (let i = 0; i < 20; i++) game.step(1 / 60);
+			return runner.getPosition()!.y;
+		});
+		await page.keyboard.down('ArrowUp');
+		try {
+			const peak = await host.evaluate(element => {
+				const game = (element as ZylemGameElement).game!;
+				const runner = game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite;
+				let maxY = -Infinity;
+				for (let i = 0; i < 50; i++) {
+					game.step(1 / 60);
+					maxY = Math.max(maxY, runner.getPosition()!.y);
+				}
+				return maxY;
+			});
+			return { host, ground, height: peak - ground };
+		} finally {
+			await page.keyboard.up('ArrowUp');
+			await host.evaluate(element => (element as ZylemGameElement).game!.resume());
+		}
+	}
+
+	const captain = await measureSingleJumpHeight('captain');
+	const green = await measureSingleJumpHeight('green-astronaut');
+	expect(green.height).toBeGreaterThan(captain.height + 0.6);
+
+	await trackAudio(page);
+	await page.goto('/demos/zuchons-watch?screenshot');
+	const purpleHost = await start(page, 'purple-astronaut');
+	const jumpsHeard = () => page.evaluate(() => performance.getEntriesByName('beacon-effect')
+		.filter(mark => Math.abs((mark as PerformanceMark).detail - 0.34) < 0.001).length);
+	const ground = await purpleHost.evaluate(async element => {
+		const game = (element as ZylemGameElement).game!;
+		await game.pause();
+		const runner = game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite;
+		runner.setPosition(3.2, -9.25, 0);
+		for (let i = 0; i < 20; i++) game.step(1 / 60);
+		return runner.getPosition()!.y;
+	});
+	const cuesBefore = await jumpsHeard();
+	await page.keyboard.down('ArrowUp');
+	try {
+		const firstPeak = await purpleHost.evaluate(element => {
+			const game = (element as ZylemGameElement).game!;
+			const runner = game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite;
+			let maxY = -Infinity;
+			for (let i = 0; i < 28; i++) {
+				game.step(1 / 60);
+				maxY = Math.max(maxY, runner.getPosition()!.y);
+			}
+			return maxY;
+		});
+		await page.keyboard.up('ArrowUp');
+		await purpleHost.evaluate(element => {
+			const game = (element as ZylemGameElement).game!;
+			for (let i = 0; i < 3; i++) game.step(1 / 60);
+		});
+		await page.keyboard.down('ArrowUp');
+		const secondPeak = await purpleHost.evaluate(element => {
+			const game = (element as ZylemGameElement).game!;
+			const runner = game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite;
+			let maxY = -Infinity;
+			for (let i = 0; i < 35; i++) {
+				game.step(1 / 60);
+				maxY = Math.max(maxY, runner.getPosition()!.y);
+			}
+			return maxY;
+		});
+		expect(secondPeak - ground).toBeGreaterThan((firstPeak - ground) + 1.5);
+		expect(await jumpsHeard() - cuesBefore).toBe(2);
+	} finally {
+		await page.keyboard.up('ArrowUp');
+		await purpleHost.evaluate(element => (element as ZylemGameElement).game!.resume());
+	}
+});
+
+test('Captain breaks blocks and pushes barrels, while Green Astronaut pushes barrels without breaking blocks', async ({ page }) => {
+	async function testBarrelAndBlock(id: string) {
+		await page.goto('/demos/zuchons-watch?screenshot');
+		const host = await start(page, id);
+		await host.evaluate(async element => {
+			const game = (element as ZylemGameElement).game!;
+			await game.pause();
+			const stage = game.getCurrentStage()!;
+			const runner = stage.getEntityByName('Zuchon') as ZylemSprite;
+			runner.resetVelocity();
+			runner.setPosition(12.5, -9.25, 0);
+			for (let i = 0; i < 15; i++) game.step(1 / 60);
+		});
+		const barrelBefore = await host.evaluate(element =>
+			(element as ZylemGameElement).game!.getCurrentStage()!.getEntityByName('harbor-barrel-1')!.getPosition()!.x);
+		await page.keyboard.down('ArrowRight');
+		let barrelAfter: number;
+		try {
+			barrelAfter = await host.evaluate(element => {
+				const game = (element as ZylemGameElement).game!;
+				for (let i = 0; i < 45; i++) game.step(1 / 60);
+				return game.getCurrentStage()!.getEntityByName('harbor-barrel-1')!.getPosition()!.x;
+			});
+		} finally {
+			await page.keyboard.up('ArrowRight');
+		}
+
+		await host.evaluate(element => {
+			const game = (element as ZylemGameElement).game!;
+			const stage = game.getCurrentStage()!;
+			const runner = stage.getEntityByName('Zuchon') as ZylemSprite;
+			runner.resetVelocity();
+			runner.setPosition(26.4, -9.25, 0);
+			for (let i = 0; i < 15; i++) game.step(1 / 60);
+		});
+		await page.keyboard.down('ArrowRight');
+		let blockRemains: boolean;
+		try {
+			blockRemains = await host.evaluate(element => {
+				const game = (element as ZylemGameElement).game!;
+				for (let i = 0; i < 35; i++) game.step(1 / 60);
+				return game.getCurrentStage()!.getEntityByName('harbor-block-1') !== null;
+			});
+		} finally {
+			await page.keyboard.up('ArrowRight');
+			await host.evaluate(element => (element as ZylemGameElement).game!.resume());
+		}
+		return { barrelMoved: barrelAfter - barrelBefore, blockRemains };
+	}
+
+	const captain = await testBarrelAndBlock('captain');
+	expect(captain.barrelMoved).toBeGreaterThan(0.5);
+	expect(captain.blockRemains).toBe(false);
+
+	const green = await testBarrelAndBlock('green-astronaut');
+	expect(green.barrelMoved).toBeGreaterThan(0.4);
+	expect(green.blockRemains).toBe(true);
+
+	const princess = await testBarrelAndBlock('princess');
+	expect(Math.abs(princess.barrelMoved)).toBeLessThan(0.01);
+	expect(princess.blockRemains).toBe(true);
+});
+
+test('Princess floats while holding Jump descending and bounces off shore crabs from above without losing a life', async ({ page }) => {
+	await page.goto('/demos/zuchons-watch?screenshot');
+	const host = await start(page, 'princess');
+
+	async function measureFallDistance(holdJump: boolean) {
+		await host.evaluate(async element => {
+			const game = (element as ZylemGameElement).game!;
+			await game.pause();
+			const runner = game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite;
+			runner.resetVelocity();
+			runner.setPosition(3.2, -2.5, 0);
+			// Step past coyote time (0.25s = 15 frames) so holding Jump tests floaty fall rather than a coyote jump.
+			for (let i = 0; i < 16; i++) game.step(1 / 60);
+		});
+		if (holdJump) await page.keyboard.down('ArrowUp');
+		try {
+			return await host.evaluate(element => {
+				const game = (element as ZylemGameElement).game!;
+				const runner = game.getCurrentStage()!.getEntityByName('Zuchon') as ZylemSprite;
+				const startY = runner.getPosition()!.y;
+				for (let i = 0; i < 20; i++) game.step(1 / 60);
+				return startY - runner.getPosition()!.y;
+			});
+		} finally {
+			if (holdJump) await page.keyboard.up('ArrowUp');
+		}
+	}
+
+	const normalFall = await measureFallDistance(false);
+	const floatFall = await measureFallDistance(true);
+	expect(floatFall).toBeLessThan(normalFall * 0.6);
+
+	// Drop onto shore-crab-1 from above: Princess bounces upward and keeps all 3 lives.
+	const bounceResult = await host.evaluate(element => {
+		const game = (element as ZylemGameElement).game!;
+		const stage = game.getCurrentStage()!;
+		const runner = stage.getEntityByName('Zuchon') as ZylemSprite;
+		const crab = stage.getEntityByName('shore-crab-1') as ZylemSprite;
+		const crabPos = crab.getPosition()!;
+		runner.resetVelocity();
+		runner.setPosition(crabPos.x, crabPos.y + 1.4, 0);
+		let minY = Infinity;
+		let bouncedY = -Infinity;
+		let sawMin = false;
+		for (let i = 0; i < 55; i++) {
+			game.step(1 / 60);
+			const y = runner.getPosition()!.y;
+			if (!sawMin) {
+				if (y <= minY) minY = y;
+				else { sawMin = true; bouncedY = y; }
+			} else {
+				bouncedY = Math.max(bouncedY, y);
+			}
+		}
+		return { minY, bouncedY };
+	});
+	expect(bounceResult.bouncedY).toBeGreaterThan(bounceResult.minY + 1.5);
+	expect(await textOf(host, 'Lives')).toBe('3');
+
+	// Grounded sideways contact with the crab still hurts Princess.
+	await host.evaluate(element => {
+		const game = (element as ZylemGameElement).game!;
+		const stage = game.getCurrentStage()!;
+		const runner = stage.getEntityByName('Zuchon') as ZylemSprite;
+		const crab = stage.getEntityByName('shore-crab-1') as ZylemSprite;
+		const crabPos = crab.getPosition()!;
+		runner.resetVelocity();
+		runner.setPosition(crabPos.x - 1.2, -9.25, 0);
+		for (let i = 0; i < 20; i++) game.step(1 / 60);
+	});
+	await page.keyboard.down('ArrowRight');
+	try {
+		await host.evaluate(element => {
+			const game = (element as ZylemGameElement).game!;
+			for (let i = 0; i < 30; i++) game.step(1 / 60);
+		});
+	} finally {
+		await page.keyboard.up('ArrowRight');
+		await host.evaluate(element => (element as ZylemGameElement).game!.resume());
+	}
+	await expect.poll(() => textOf(host, 'Lives')).toBe('2');
 });

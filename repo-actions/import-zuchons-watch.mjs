@@ -1,5 +1,6 @@
 // Creates an editable project through Creator's project, file and asset APIs.
 import { readFile } from 'node:fs/promises';
+import { characters } from '../src/demos/zuchons-watch/characters.ts';
 import { readCourse } from './read-zuchons-watch-course.ts';
 
 const origin = new URL(process.argv[2] ?? 'http://localhost:3000').origin;
@@ -9,7 +10,8 @@ const assets = new URL('../public/beacon-run/', import.meta.url);
 const files = new Map();
 const media = [
 	'coast-cover.png', 'sea.png', 'sprites.png', 'zuchon-icon.png',
-	'coin-icon.png', 'copper-coast-tiles.png', 'effects.wav', 'copper-coast.flac',
+	'coin-icon.png', 'copper-coast-tiles.png', 'effects.wav',
+	...characters.flatMap(({ sheet, icon, music }) => [sheet, icon, music]),
 ];
 const mimeTypes = { png: 'image/png', wav: 'audio/wav', flac: 'audio/flac' };
 
@@ -25,7 +27,7 @@ async function api(path, method, body) {
 	return response.json();
 }
 
-for (const name of ['zuchons-watch', 'level', 'interface', 'actors', 'art', 'coins', 'names', 'sound']) {
+for (const name of ['zuchons-watch', 'level', 'interface', 'character-select', 'characters', 'actors', 'art', 'coins', 'names', 'sound']) {
 	files.set('src/' + (name === 'zuchons-watch' ? 'game' : name) + '.ts', await readFile(new URL(name + '.ts', source), 'utf8'));
 }
 files.set('README.md', await readFile(new URL('CREATOR.md', source), 'utf8'));
@@ -55,8 +57,8 @@ try {
 		const module = './' + path.slice('src/'.length, -'.ts'.length);
 		return `import { ${identifier} as ${binding} } from ${JSON.stringify(module)};`;
 	}
-	const harbor = await importCourse('harbor-approach', 1, 'harbor');
-	const coast = await importCourse('copper-coast', 2, 'coast');
+	const harbor = await importCourse('harbor-approach', 2, 'harbor');
+	const coast = await importCourse('copper-coast', 3, 'coast');
 	const resources = `import { countLevelCoins } from './coins';
 ${harbor}
 ${coast}

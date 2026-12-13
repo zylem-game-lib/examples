@@ -1,7 +1,7 @@
 {
   "name": "@zylem/examples",
   "private": true,
-  "version": "0.5.3",
+  "version": "0.5.4",
   "type": "module",
   "description": "Example applications and playground for the Zylem game framework.",
   "license": "MIT",
@@ -42,12 +42,12 @@
     "@dgreenheck/three-pinata": "^2.0.1",
     "@solidjs/router": "^0.14.10",
     "@zylem/assets": "^0.1.1",
-    "@zylem/behaviors": "^0.9.5",
-    "@zylem/bridge": "^0.10.2",
-    "@zylem/editor": "0.10.2",
-    "@zylem/game-lib": "^0.12.6",
+    "@zylem/behaviors": "^0.9.7",
+    "@zylem/bridge": "^0.10.3",
+    "@zylem/editor": "0.10.4",
+    "@zylem/game-lib": "^0.12.7",
     "@zylem/shaders": "^0.8.11",
-    "@zylem/ui": "^0.9.12",
+    "@zylem/ui": "^0.9.14",
     "comlink": "^4.4.2",
     "howler": "^2.2.4",
     "nanoid": "^5.1.5",
@@ -73,7 +73,7 @@
   },
   "pnpm": {
     "patchedDependencies": {
-      "@zylem/ui@0.9.12": "patches/ui-0.9.12.patch"
+      "@zylem/ui@0.9.14": "patches/ui-0.9.12.patch"
     },
     "overrides": {
       "three": "0.187.0",

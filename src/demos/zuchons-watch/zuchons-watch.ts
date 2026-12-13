@@ -1,7 +1,9 @@
 import { createGame, createStage } from '@zylem/game-lib/core';
 import { setGlobal } from '@zylem/game-lib/globals';
 import { registerCoastActors } from './actors';
-import { art, preloadImages } from './art';
+import { art, characterImageUrls, preloadImages } from './art';
+import { createCharacterSelectStage } from './character-select';
+import { defaultCharacterId } from './characters';
 import { addMenu, addSoundButton } from './interface';
 import { coastalTrail, setUpCourse } from './level';
 import { gameTitle, heroName } from './names';
@@ -17,6 +19,7 @@ export default function createDemo() {
 	const coast = coastalTrail('copper-coast');
 
 	const title = createStage({ backgroundImage: cover });
+	const characterSelect = createCharacterSelectStage(cover, () => void startCourse());
 	const harborApproach = createStage({ backgroundImage: sea, defaultLighting: false }, harbor.camera);
 	const copperCoast = createStage({ backgroundImage: sea, defaultLighting: false }, coast.camera);
 	const youWin = createStage({ backgroundImage: cover });
@@ -24,15 +27,21 @@ export default function createDemo() {
 	const game = createGame({
 		id: 'zuchons-watch', aspectRatio: 'SixteenByNine', resolution: { width: 768, height: 432 },
 		mobile: { aspectRatio: 'FourByThree', resolution: { width: 576, height: 432 } },
-		globals: { lives: startingLives, coins: 0, coinTotal, level: 0, muted: false, notice: '' },
-	}, title, harborApproach, copperCoast, youWin, gameOver);
+		globals: {
+			lives: startingLives, coins: 0, coinTotal, level: 0,
+			character: defaultCharacterId, muted: false, notice: '',
+		},
+	}, title, characterSelect, harborApproach, copperCoast, youWin, gameOver);
 	game.setInputConfiguration({
 		p1: {
 			includeDefaults: false,
 			key: {
-				ArrowLeft: ['axes.Left'], a: ['axes.Left'], ArrowRight: ['axes.Right'], d: ['axes.Right'],
-				' ': ['buttons.A'], ArrowUp: ['buttons.A'], w: ['buttons.A'],
-				Enter: ['buttons.Start'], m: ['buttons.Select'],
+				ArrowLeft: ['axes.Left'], a: ['axes.Left'], A: ['axes.Left'],
+				ArrowRight: ['axes.Right'], d: ['axes.Right'], D: ['axes.Right'],
+				' ': ['buttons.A'], ArrowUp: ['buttons.A', 'axes.Up'], w: ['buttons.A', 'axes.Up'], W: ['buttons.A', 'axes.Up'],
+				ArrowDown: ['axes.Down'], s: ['axes.Down'], S: ['axes.Down'],
+				Shift: ['buttons.B'],
+				Enter: ['buttons.Start'], m: ['buttons.Select'], M: ['buttons.Select'],
 			},
 		},
 	});
@@ -52,9 +61,22 @@ export default function createDemo() {
 		} });
 	}
 
-	async function start() {
+	async function openCharacterSelect() {
 		const current = game.getCurrentStage();
 		if (game.isTransitioning() || (current !== title && current !== youWin && current !== gameOver)) return;
+		setGlobal('notice', '');
+		try {
+			await changeStage(characterSelect, () => preloadImages(characterImageUrls()));
+		} catch (error) {
+			if (game.getCurrentStage() !== current) return;
+			console.error('Could not load Character Select', error);
+			setGlobal('notice', 'Could not load Character Select. Try again.');
+		}
+	}
+
+	async function startCourse() {
+		const current = game.getCurrentStage();
+		if (game.isTransitioning() || current !== characterSelect) return;
 		setGlobal('notice', '');
 		try {
 			await changeStage(harborApproach, async signal => {
@@ -71,10 +93,10 @@ export default function createDemo() {
 		}
 	}
 
-	addMenu(title, gameTitle, start);
-	addMenu(youWin, 'You Win', start);
-	addMenu(gameOver, 'Game Over', start);
-	for (const stage of [title, harborApproach, copperCoast, youWin, gameOver]) addSoundButton(stage, sound.toggle);
+	addMenu(title, gameTitle, openCharacterSelect);
+	addMenu(youWin, 'You Win', openCharacterSelect);
+	addMenu(gameOver, 'Game Over', openCharacterSelect);
+	for (const stage of [title, characterSelect, harborApproach, copperCoast, youWin, gameOver]) addSoundButton(stage, sound.toggle);
 	const prepareCoast = setUpCourse(copperCoast, {
 		trail: coast, number: 2, name: 'Copper Coast', sound,
 		prepareNext: () => preloadImages([cover]),
@@ -85,7 +107,7 @@ export default function createDemo() {
 		prefetchNext: coast.prefetch, prepareNext: prepareCoast,
 		leave: (cleared, prepare) => changeStage(cleared ? copperCoast : gameOver, prepare),
 	});
-	for (const menu of [title, youWin, gameOver]) menu.onSetup(() => {
+	for (const menu of [title, characterSelect, youWin, gameOver]) menu.onSetup(() => {
 		sound.course(false);
 		setGlobal('notice', '');
 		// New game can join or retry the first course's preload, including on replay.
@@ -96,7 +118,10 @@ export default function createDemo() {
 
 	game.onUpdate(({ inputs }) => {
 		if (inputs.p1.buttons.Select.pressed) sound.toggle();
-		if (inputs.p1.buttons.Start.pressed) void start();
+		if (inputs.p1.buttons.Start.pressed) {
+			if (game.getCurrentStage() === characterSelect) void startCourse();
+			else void openCharacterSelect();
+		}
 	});
 	game.onDestroy(() => {
 		unregister();

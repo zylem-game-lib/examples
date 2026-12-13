@@ -10,7 +10,7 @@
   "tilewidth": 160,
   "tileheight": 160,
   "nextlayerid": 3,
-  "nextobjectid": 38,
+  "nextobjectid": 42,
   "tilesets": [
     {"firstgid":1,"source":"copper-coast.tsj"}
   ],
@@ -75,7 +75,11 @@
         {"id":34,"name":"coin-23","type":"Entity","x":12688.0,"y":1344.0,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-coin"}]},
         {"id":35,"name":"coin-24","type":"Entity","x":13680.0,"y":1184.0,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-coin"}]},
         {"id":36,"name":"headland-spikes","type":"Zone","x":13619.2,"y":1512.0,"width":121.6,"height":88.0,"rotation":0,"visible":true,"properties":[{"name":"action","type":"string","value":"hurt"}]},
-        {"id":37,"name":"beacon-ahead","type":"Zone","x":12480,"y":0,"width":2400,"height":1600,"rotation":0,"visible":true,"properties":[{"name":"action","type":"string","value":"preload"}]}
+        {"id":37,"name":"beacon-ahead","type":"Zone","x":12480,"y":0,"width":2400,"height":1600,"rotation":0,"visible":true,"properties":[{"name":"action","type":"string","value":"preload"}]},
+        {"id":38,"name":"coast-barrel-1","type":"Entity","x":2320,"y":1523.2,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-barrel"},{"name":"pushLeft","type":"float","value":1},{"name":"pushRight","type":"float","value":1.8}]},
+        {"id":39,"name":"coast-block-1","type":"Entity","x":8560,"y":1520,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-block"}]},
+        {"id":40,"name":"coast-barrel-2","type":"Entity","x":10640,"y":1523.2,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-barrel"},{"name":"pushLeft","type":"float","value":1},{"name":"pushRight","type":"float","value":1}]},
+        {"id":41,"name":"coast-block-2","type":"Entity","x":13040,"y":1520,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-block"}]}
       ]
     }
   ]
