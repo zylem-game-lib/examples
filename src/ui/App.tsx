@@ -12,8 +12,10 @@ import { ZYLEM_PACKAGE_VERSIONS } from 'virtual:zylem-versions';
 import { isScreenshotModeSearch } from '../screenshot-mode';
 import {
   demoViewportStore,
+  isMobileLandscapeViewport,
   isMobileShellViewportMode,
 } from '../store/demoViewportStore';
+import { appStore } from '../store/appStore';
 import { editorOverlay } from './App.css';
 
 if (!customElements.get('zylem-game')) {
@@ -43,7 +45,9 @@ const App: Component<RouteSectionProps> = (props) => {
     <>
       {props.children}
       <Show when={!screenshotMode()}>
-        <BuildLabel packages={ZYLEM_PACKAGE_VERSIONS} />
+        <Show when={!appStore.activeExample || !isMobileLandscapeViewport()}>
+          <BuildLabel packages={ZYLEM_PACKAGE_VERSIONS} />
+        </Show>
         <zylem-editor
           class={editorOverlay}
           launcher-mode={editorLauncherMode()}

@@ -45,7 +45,10 @@ const DemoViewer: Component<DemoViewerProps> = (props) => {
   const layout = () => props.layout ?? 'desktop';
 
   return (
-    <main class={styles.viewer} data-demo-viewer>
+    <main
+      class={`${styles.viewer} ${layout() === 'mobile' ? styles.viewerMobile : ''}`}
+      data-demo-viewer
+    >
       <Show
         when={appStore.activeExample}
         fallback={
