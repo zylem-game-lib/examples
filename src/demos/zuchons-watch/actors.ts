@@ -1,12 +1,9 @@
 import { Platformer2DBehavior, Platformer2DState, type Platformer2DEntity } from '@zylem/game-lib/behavior';
 import { registerEntityTypes, type EntityPlacementContext } from '@zylem/game-lib/catalog';
-import {
-	createBox, createCylinder, createSprite,
-	type ZylemBox, type ZylemCylinder, type ZylemSprite,
-} from '@zylem/game-lib/entity';
+import { createSprite, type ZylemSprite } from '@zylem/game-lib/entity';
 import { getGlobal } from '@zylem/game-lib/globals';
-import { CanvasTexture, Mesh, MeshBasicMaterial, NearestFilter, SRGBColorSpace, type Sprite } from 'three';
-import { actorFrame, actorSheet, createCharacterSheet } from './art';
+import type { Sprite } from 'three';
+import { actorFrame, actorSheet, coveSheet, createCharacterSheet, propSheet } from './art';
 import { getCharacter, zuchonAnimations, zuchonSheetSpec } from './characters';
 import { COIN_TYPE } from './coins';
 import { heroName } from './names';
@@ -29,6 +26,14 @@ function frameSize(paintedPixels: number, worldHeight: number) {
 
 const runnerFrameSize = zuchonSheetSpec.frameSize * (1.28 / zuchonSheetSpec.paintedHeight);
 
+// The sprite renderer draws whole cells, including the transparent border.
+// Scale the artwork only. All collision sizes stay in world units.
+function paddedSize(width: number, height: number, scale: number) {
+	return { x: width * scale, y: height * scale, z: 1 };
+}
+const propScale = 168 / 160;
+const enemyScale = 34 / 32;
+
 function createRunner({ position }: EntityPlacementContext) {
 	const character = getCharacter(getGlobal<string>('character'));
 	return createSprite({
@@ -40,7 +45,8 @@ function createRunner({ position }: EntityPlacementContext) {
 	});
 }
 
-export function controlRunner(player: ZylemSprite, canMove: () => boolean, onJump: () => void) {
+export function controlRunner(player: ZylemSprite, boxes: Set<ZylemSprite>, thrown: Set<ZylemSprite>,
+	canMove: () => boolean, onJump: () => void) {
 	const { stats } = getCharacter(getGlobal<string>('character'));
 	const movement = player.use(Platformer2DBehavior, {
 		...stats,
@@ -49,15 +55,30 @@ export function controlRunner(player: ZylemSprite, canMove: () => boolean, onJum
 	let lastJumpCount = 0;
 	let lastAxis = 0;
 	let lastRunning = false;
+	let facing = 1;
+	let held: ZylemSprite | undefined;
 	player.onUpdate(({ me, inputs, delta }) => {
 		const intent = (me as Partial<Platformer2DEntity>).$platformer2D;
 		if (!intent) return;
 		const active = canMove();
 		const axis = active ? inputs.p1.axes.Horizontal.value : 0;
-		const running = active && inputs.p1.buttons.B.held > 0;
+		if (Math.abs(axis) > 0.1) facing = Math.sign(axis);
+		if (active && inputs.p1.buttons.X.pressed) {
+			if (held && movement.isCarrying()) {
+				if (movement.throwCarried(facing * 8, 2)) {
+					thrown.add(held);
+					held = undefined;
+				}
+			} else {
+				held = [...boxes].find(box => !box.markedForRemoval && movement.pickUp(box));
+				if (held) thrown.delete(held);
+			}
+		}
+		const carrying = movement.isCarrying();
+		const running = active && !carrying && inputs.p1.buttons.B.held > 0;
 		lastAxis = axis;
 		lastRunning = running;
-		intent.moveX = axis;
+		intent.moveX = carrying ? axis * 0.65 : axis;
 		intent.run = running;
 		intent.jump = active && inputs.p1.buttons.A.held > 0;
 		if (Math.abs(axis) > 0.1) me.setFlipX(axis < 0);
@@ -80,6 +101,16 @@ export function controlRunner(player: ZylemSprite, canMove: () => boolean, onJum
 	});
 	return {
 		movement,
+		boxAction() {
+			if (!canMove()) return '';
+			if (movement.isCarrying()) return 'X  Throw box';
+			if (movement.isGrounded()) {
+				for (const box of boxes) {
+					if (!box.markedForRemoval && movement.canPickUp(box)) return 'X  Lift box';
+				}
+			}
+			return '';
+		},
 		getMoveX: () => lastAxis,
 		isRunning: () => lastRunning,
 	};
@@ -90,114 +121,42 @@ export const CRAB_TYPE = 'beacon-crab';
 export const BLOCK_TYPE = 'beacon-block';
 export const BARREL_TYPE = 'beacon-barrel';
 
-export interface BarrelBounds {
-	minX: number;
-	maxX: number;
-}
+export const BOX_TYPE = 'beacon-box';
+export const SPIKES_TYPE = 'beacon-spikes';
 
-export const barrelBounds = new WeakMap<ZylemCylinder, BarrelBounds>();
-
-let cachedBlockMaterial: MeshBasicMaterial | undefined;
-let cachedBarrelMaterial: MeshBasicMaterial | undefined;
-
-function buildCanvasMaterial(paint: (ctx: CanvasRenderingContext2D) => void) {
-	const canvas = document.createElement('canvas');
-	canvas.width = 64;
-	canvas.height = 64;
-	const ctx = canvas.getContext('2d');
-	if (ctx) paint(ctx);
-	const texture = new CanvasTexture(canvas);
-	texture.colorSpace = SRGBColorSpace;
-	texture.magFilter = NearestFilter;
-	texture.minFilter = NearestFilter;
-	return new MeshBasicMaterial({ map: texture });
-}
-
-function getBlockMaterial() {
-	return (cachedBlockMaterial ??= buildCanvasMaterial(ctx => {
-		ctx.fillStyle = '#b96f3f';
-		ctx.fillRect(0, 0, 64, 64);
-		ctx.fillStyle = '#d48d57';
-		ctx.fillRect(4, 4, 56, 8);
-		ctx.fillRect(4, 4, 8, 56);
-		ctx.fillStyle = '#854824';
-		ctx.fillRect(4, 54, 56, 6);
-		ctx.fillRect(54, 4, 6, 56);
-		ctx.strokeStyle = '#532a14';
-		ctx.lineWidth = 4;
-		ctx.strokeRect(2, 2, 60, 60);
-		ctx.beginPath();
-		ctx.moveTo(2, 32);
-		ctx.lineTo(62, 32);
-		ctx.moveTo(32, 2);
-		ctx.lineTo(32, 32);
-		ctx.moveTo(16, 32);
-		ctx.lineTo(16, 62);
-		ctx.moveTo(48, 32);
-		ctx.lineTo(48, 62);
-		ctx.stroke();
-		ctx.strokeStyle = '#2f160a';
-		ctx.lineWidth = 3;
-		ctx.beginPath();
-		ctx.moveTo(12, 12);
-		ctx.lineTo(26, 24);
-		ctx.lineTo(21, 38);
-		ctx.lineTo(38, 48);
-		ctx.lineTo(50, 54);
-		ctx.stroke();
-	}));
-}
-
-function getBarrelMaterial() {
-	return (cachedBarrelMaterial ??= buildCanvasMaterial(ctx => {
-		ctx.fillStyle = '#8e552c';
-		ctx.fillRect(0, 0, 64, 64);
-		for (let x = 0; x < 64; x += 8) {
-			ctx.fillStyle = x % 16 === 0 ? '#9c6034' : '#7f4a24';
-			ctx.fillRect(x, 0, 7, 64);
-			ctx.fillStyle = '#4e2b14';
-			ctx.fillRect(x + 7, 0, 1, 64);
-		}
-		ctx.fillStyle = '#2f3846';
-		ctx.fillRect(0, 10, 64, 8);
-		ctx.fillRect(0, 46, 64, 8);
-		ctx.fillStyle = '#6f7e91';
-		for (let x = 6; x < 64; x += 16) {
-			ctx.fillRect(x, 13, 3, 3);
-			ctx.fillRect(x, 49, 3, 3);
-		}
-	}));
-}
-
-function applyUnlitMaterial(entity: ZylemBox | ZylemCylinder, material: MeshBasicMaterial) {
-	entity.group?.traverse(object => {
-		if (object instanceof Mesh) object.material = material;
-	});
-}
+export const barrelBounds = new WeakMap<ZylemSprite, { minX: number; maxX: number }>();
 
 function createBlock({ position }: EntityPlacementContext) {
-	return createBox({
-		position,
-		size: { x: 1, y: 1, z: 1 },
-		collisionType: BLOCK_TYPE,
-		collision: { static: true },
-	}).onSetup(({ me }) => applyUnlitMaterial(me, getBlockMaterial()));
+	return createSprite({
+		position, sheet: propSheet('block'), size: paddedSize(1, 1, propScale),
+		collisionSize: [1, 1, 1], collisionType: BLOCK_TYPE, collision: { static: true },
+	});
 }
 
 function createBarrel({ position, props }: EntityPlacementContext) {
 	const pushLeft = Math.max(0, Number(props.pushLeft ?? 1.5));
 	const pushRight = Math.max(0, Number(props.pushRight ?? 1.5));
-	const barrel = createCylinder({
-		position,
-		radiusTop: 0.42,
-		radiusBottom: 0.42,
-		height: 0.96,
-		radialSegments: 16,
-		collisionType: BARREL_TYPE,
-		collision: { static: true },
-	}).onSetup(({ me }) => applyUnlitMaterial(me, getBarrelMaterial()));
+	const barrel = createSprite({
+		position, sheet: propSheet('barrel'), size: paddedSize(1, 0.96, propScale),
+		collisionSize: [0.84, 0.96, 0.7], collisionType: BARREL_TYPE, collision: { static: true },
+	});
 	barrelBounds.set(barrel, { minX: position.x - pushLeft, maxX: position.x + pushRight });
 	return barrel;
+}
+
+function createBox({ position }: EntityPlacementContext) {
+	return createSprite({
+		position, sheet: propSheet('box'), size: paddedSize(1, 1, propScale), collisionSize: [1, 1, 0.65],
+		collisionType: BOX_TYPE,
+		collision: { lockRotations: true, lockTranslations: [false, false, true], ccdEnabled: true },
+	});
+}
+
+function createSpikes({ position }: EntityPlacementContext) {
+	return createSprite({
+		position, sheet: propSheet('spikes'), size: paddedSize(1, 0.6, propScale), collisionSize: [0.8, 0.55, 0.7],
+		collisionType: SPIKES_TYPE, collision: { static: true, sensor: true },
+	});
 }
 
 function createCoin({ position }: EntityPlacementContext) {
@@ -212,24 +171,79 @@ function createCoin({ position }: EntityPlacementContext) {
 	}).onUpdate(({ me, delta }) => me.setAnimation('spin', delta));
 }
 
-function createCrab({ position, props }: EntityPlacementContext) {
-	const radius = Math.max(0, Number(props.radius));
-	const speed = Math.max(0, Number(props.speed));
-	const left = position.x - radius;
-	const right = position.x + radius;
-	let x = position.x;
-	let direction = 1;
+export const GULL_TYPE = 'beacon-seagull';
+export const COYOTE_TYPE = 'beacon-coyote';
+export const isEnemy = (type: unknown) => type === CRAB_TYPE || type === GULL_TYPE || type === COYOTE_TYPE;
+
+const wings = ['wing-1', 'wing-2', 'wing-3', 'wing-4'];
+const trot = ['trot-1', 'trot-2', 'trot-3', 'howl'];
+
+function createCrab({ position }: EntityPlacementContext) {
 	return createSprite({
 		position, sheet: crabSheet, size: frameSize(140, 0.64), collisionType: CRAB_TYPE,
-		collisionSize: { x: 0.98, y: 0.67, z: 0.6 }, collision: { static: true, sensor: true },
+		collisionSize: [0.98, 0.67, 0.6], collision: { static: true, sensor: true },
 		animations: [animated('scuttle', crab, 0.14)],
-	}).onUpdate(({ me, delta }) => {
-		x = Math.max(left, Math.min(right, x + direction * speed * delta));
-		if (x >= right) direction = -1;
-		else if (x <= left) direction = 1;
-		me.setPosition(x, position.y, position.z);
+	});
+}
+
+function createSeagull({ position }: EntityPlacementContext) {
+	return createSprite({
+		position, sheet: { ...coveSheet, frames: wings }, size: paddedSize(1.35, 1.35, enemyScale), collisionType: GULL_TYPE,
+		collisionSize: [1.1, 0.62, 0.6], collision: { static: true, sensor: true },
+		animations: [animated('fly', [...wings, 'wing-3', 'wing-2'], 0.1)],
+	});
+}
+
+function createCoyote({ position }: EntityPlacementContext) {
+	return createSprite({
+		position, sheet: { ...coveSheet, frames: [null, null, null, null, ...trot] },
+		size: paddedSize(1.26, 1.26, enemyScale), collisionType: COYOTE_TYPE,
+		collisionSize: [1.04, 0.91, 0.6], collision: { static: true, sensor: true },
+		animations: [animated('trot', ['trot-1', 'trot-2', 'trot-3', 'trot-2'], 1 / 9)],
+	});
+}
+
+export function patrol(enemy: ZylemSprite, props: Record<string, unknown>,
+	target: () => ZylemSprite | undefined, onHowl: () => void) {
+	const home = enemy.getPosition()!;
+	const radius = Math.max(0, Number(props.radius ?? 1.5));
+	const speed = Math.max(0, Number(props.speed ?? 1.4));
+	const gull = enemy.collisionType === GULL_TYPE;
+	const coyote = enemy.collisionType === COYOTE_TYPE;
+	const animation = gull ? 'fly' : coyote ? 'trot' : 'scuttle';
+	let x = home.x;
+	let direction = 1;
+	let flight = 0;
+	let howl = 0;
+	let armed = true;
+	enemy.onUpdate(({ me, delta }) => {
+		if (me.markedForRemoval) return;
+		if (coyote) {
+			const runner = target()?.getPosition();
+			if (runner) {
+				const distance = Math.hypot(runner.x - x, runner.y - home.y);
+				// Require the player to leave the area before a second howl.
+				if (distance > 5) armed = true;
+				if (armed && distance < 3.6) {
+					armed = false;
+					howl = 0.85;
+					me.setFlipX(runner.x < x);
+					onHowl();
+				}
+			}
+			if (howl > 0) {
+				howl -= delta;
+				me.setSprite('howl');
+				return;
+			}
+		}
+		x = Math.max(home.x - radius, Math.min(home.x + radius, x + direction * speed * delta));
+		if (x >= home.x + radius) direction = -1;
+		else if (x <= home.x - radius) direction = 1;
+		flight += delta;
+		me.setPosition(x, home.y + (gull ? Math.sin(flight * 2.6) * 0.8 : 0), home.z);
 		me.setFlipX(direction < 0);
-		me.setAnimation('scuttle', delta);
+		me.setAnimation(animation, delta);
 	});
 }
 
@@ -242,6 +256,10 @@ export function registerCoastActors() {
 		{ id: RUNNER_TYPE, label: heroName, create: createRunner },
 		{ id: COIN_TYPE, label: 'Coastal coin', create: createCoin },
 		{ id: CRAB_TYPE, label: 'Shore crab', defaultProps: { radius: 1.5, speed: 1.4 }, create: createCrab },
+		{ id: GULL_TYPE, label: 'Seagull', defaultProps: { radius: 2.1, speed: 2.2 }, create: createSeagull },
+		{ id: COYOTE_TYPE, label: 'Howling coyote', defaultProps: { radius: 0.8, speed: 1.3 }, create: createCoyote },
+		{ id: BOX_TYPE, label: 'Throwable box', create: createBox },
+		{ id: SPIKES_TYPE, label: 'Spikes', create: createSpikes },
 		{ id: BLOCK_TYPE, label: 'Breakable block', create: createBlock },
 		{ id: BARREL_TYPE, label: 'Pushable barrel', defaultProps: { pushLeft: 1.5, pushRight: 1.5 }, create: createBarrel },
 	]);

@@ -11,6 +11,7 @@ const cues = {
 
 export function createSound() {
 	const effects = new Howl({ src: [art('effects.wav')], format: ['wav'], sprite: cues, volume: 0.58 });
+	const howl = new Howl({ src: [art('howl.wav')], format: ['wav'], volume: 0.55 });
 	let music: Howl | undefined;
 	let musicId: number | undefined;
 	let track: string | undefined;
@@ -37,8 +38,10 @@ export function createSound() {
 
 	document.addEventListener('visibilitychange', sync);
 	return {
-		play(cue: keyof typeof cues) {
-			if (!getGlobal('muted') && (effects.state() === 'loaded' || cue === 'start')) effects.play(cue);
+		play(cue: keyof typeof cues | 'howl') {
+			if (getGlobal('muted')) return;
+			if (cue === 'howl') howl.play();
+			else if (effects.state() === 'loaded' || cue === 'start') effects.play(cue);
 		},
 		course,
 		toggle() {
@@ -46,6 +49,7 @@ export function createSound() {
 		},
 		setMuted(muted: boolean) {
 			effects.mute(muted);
+			if (muted) howl.stop();
 			if (muted) effects.stop();
 			sync();
 		},
@@ -53,6 +57,7 @@ export function createSound() {
 			document.removeEventListener('visibilitychange', sync);
 			course(false);
 			effects.unload();
+			howl.unload();
 		},
 	};
 }

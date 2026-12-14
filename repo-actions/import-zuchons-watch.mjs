@@ -1,18 +1,22 @@
 // Creates an editable project through Creator's project, file and asset APIs.
 import { readFile } from 'node:fs/promises';
 import { characters } from '../src/demos/zuchons-watch/characters.ts';
+import { courses } from '../src/demos/zuchons-watch/courses.ts';
+import { gameTitle as title } from '../src/demos/zuchons-watch/names.ts';
 import { readCourse } from './read-zuchons-watch-course.ts';
 
 const origin = new URL(process.argv[2] ?? 'http://localhost:3000').origin;
-const title = "Zuchon's Watch";
 const source = new URL('../src/demos/zuchons-watch/', import.meta.url);
 const assets = new URL('../public/beacon-run/', import.meta.url);
 const files = new Map();
-const media = [
-	'coast-cover.png', 'sea.png', 'sprites.png', 'zuchon-icon.png',
-	'coin-icon.png', 'copper-coast-tiles.png', 'effects.wav',
-	...characters.flatMap(({ sheet, icon, music }) => [sheet, icon, music]),
-];
+const media = new Set([
+	'coast-cover.png', 'sprites.png', 'zuchon-icon.png', 'coin-icon.png', 'effects.wav',
+	'quest-background.png', 'quest-logo.png',
+	'quest-props.png', 'cove-enemies.png', 'howl.wav',
+	...courses.map(course => course.background),
+	'copper-coast-tiles.png', 'coast-tiles.png', 'city-tiles.png', 'garden-tiles.png', 'moon-tiles.png',
+	...characters.flatMap(({ id, sheet, icon, music }) => [sheet, icon, music, `quest-${id}.png`]),
+]);
 const mimeTypes = { png: 'image/png', wav: 'audio/wav', flac: 'audio/flac' };
 
 async function api(path, method, body) {
@@ -27,7 +31,7 @@ async function api(path, method, body) {
 	return response.json();
 }
 
-for (const name of ['zuchons-watch', 'level', 'interface', 'character-select', 'characters', 'actors', 'art', 'coins', 'names', 'sound']) {
+for (const name of ['zuchons-watch', 'courses', 'level', 'interface', 'title-screen', 'character-select', 'characters', 'actors', 'art', 'coins', 'names', 'sound']) {
 	files.set('src/' + (name === 'zuchons-watch' ? 'game' : name) + '.ts', await readFile(new URL(name + '.ts', source), 'utf8'));
 }
 files.set('README.md', await readFile(new URL('CREATOR.md', source), 'utf8'));
@@ -57,19 +61,26 @@ try {
 		const module = './' + path.slice('src/'.length, -'.ts'.length);
 		return `import { ${identifier} as ${binding} } from ${JSON.stringify(module)};`;
 	}
-	const harbor = await importCourse('harbor-approach', 2, 'harbor');
-	const coast = await importCourse('copper-coast', 3, 'coast');
+	const imports = [];
+	const entries = [];
+	for (const [i, { id }] of courses.entries()) {
+		const binding = 'course' + (i + 1);
+		imports.push(await importCourse(id, i + 2, binding));
+		entries.push(`\t'${id}': ${binding},`);
+	}
 	const resources = `import { countLevelCoins } from './coins';
-${harbor}
-${coast}
+import type { Course } from './courses';
+${imports.join('\n')}
 
 const assets: Record<string, string> = ${JSON.stringify(urls, null, 2)};
 export const art = (file: string) => assets[file]!;
-export const coinTotal = countLevelCoins(harbor) + countLevelCoins(coast);
-// The project already includes both saved Workbench levels.
-export const prefetchCourse = (_name: 'harbor-approach' | 'copper-coast') => Promise.resolve();
-export async function loadCourse(name: 'harbor-approach' | 'copper-coast') {
-	return name === 'harbor-approach' ? harbor : coast;
+const levels = {
+${entries.join('\n')}
+};
+export const coinTotal = Object.values(levels).reduce((sum, level) => sum + countLevelCoins(level), 0);
+export const prefetchCourse = (_name: Course['id']) => Promise.resolve();
+export async function loadCourse(name: Course['id']) {
+	return levels[name];
 }
 `;
 	await api(projectPath + '/file', 'PUT', { path: 'src/resources.ts', content: resources, kind: 'code' });

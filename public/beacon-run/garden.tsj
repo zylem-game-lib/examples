@@ -1,0 +1,213 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "name": "garden",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "tilecount": 260,
+  "columns": 20,
+  "image": "garden-tiles.png",
+  "imagewidth": 640,
+  "imageheight": 416,
+  "spacing": 0,
+  "margin": 0,
+  "tiles": [
+    {
+      "id": 240,
+      "type": "lawn-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 241,
+      "type": "lawn-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 242,
+      "type": "lawn-3",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 243,
+      "type": "lawn-4",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 244,
+      "type": "hedge-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 245,
+      "type": "hedge-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 246,
+      "type": "hedge-3",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 247,
+      "type": "water-1",
+      "properties": []
+    },
+    {
+      "id": 248,
+      "type": "water-2",
+      "properties": []
+    },
+    {
+      "id": 249,
+      "type": "water-3",
+      "properties": []
+    },
+    {
+      "id": 250,
+      "type": "water-4",
+      "properties": []
+    },
+    {
+      "id": 251,
+      "type": "marble-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 252,
+      "type": "marble-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 253,
+      "type": "marble-3",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 254,
+      "type": "foliage-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 255,
+      "type": "foliage-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 256,
+      "type": "foliage-3",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 257,
+      "type": "mazetop-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "oneWay"
+        }
+      ]
+    },
+    {
+      "id": 258,
+      "type": "mazetop-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "oneWay"
+        }
+      ]
+    },
+    {
+      "id": 259,
+      "type": "mazetop-3",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "oneWay"
+        }
+      ]
+    }
+  ]
+}

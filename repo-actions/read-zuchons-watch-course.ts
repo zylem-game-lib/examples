@@ -2,8 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parseTiledLevel } from '@zylem/game-lib/core';
 
+import { courses as courseList } from '../src/demos/zuchons-watch/courses.ts';
+
 const maps = new URL('../public/beacon-run/', import.meta.url);
-export const courses = ['harbor-approach', 'copper-coast'] as const;
+export const courses = courseList.map(course => course.id);
 
 /** Read the same TMJ and external TSJ as the gallery, with optional Creator asset URLs. */
 export async function readCourse(

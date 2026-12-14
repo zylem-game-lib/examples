@@ -5,7 +5,18 @@ import { art } from './resources';
 export { art } from './resources';
 
 export const actorSheet = { file: art('sprites.png'), columns: 8, rows: 2 };
+export const coveSheet = { file: art('cove-enemies.png'), columns: 4, rows: 2 };
 export const actorFrame = { width: 2172 / actorSheet.columns, height: 724 / actorSheet.rows };
+
+export const propImage = art('quest-props.png');
+const propFrames = ['box', 'barrel', 'spikes', 'block', 'plank'] as const;
+
+export function propSheet(frame: typeof propFrames[number]): SpriteSheet {
+	return {
+		file: propImage, columns: propFrames.length, rows: 1,
+		frames: propFrames.map(id => id === frame ? id : null), filter: 'nearest',
+	};
+}
 
 export function createCharacterSheet(character: CharacterDefinition): SpriteSheet {
 	return {
@@ -20,7 +31,7 @@ export function createCharacterSheet(character: CharacterDefinition): SpriteShee
 export const characterImageUrls = () =>
 	characters.flatMap(character => [art(character.sheet), art(character.icon)]);
 
-// Both courses use the same art. Keep the decoded image warm through the gate.
+// Keep shared actor sheets and backdrops warm between courses.
 const decoded = new Map<string, Promise<void>>();
 export async function preloadImages(urls: string[]) {
 	const loader = new ImageLoader();

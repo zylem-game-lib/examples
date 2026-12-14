@@ -1,10 +1,14 @@
 import { createCamera, getActiveLevelDocument, Perspectives, type createStage, type LevelDocument, type Vec3 } from '@zylem/game-lib/core';
-import { destroy, ZylemBox, ZylemCylinder, ZylemSprite, ZylemZone } from '@zylem/game-lib/entity';
+import { destroy, ZylemSprite, ZylemZone } from '@zylem/game-lib/entity';
 import { getGlobal, setGlobal } from '@zylem/game-lib/globals';
 import { defaultTouchControls } from '@zylem/game-lib/input-ui';
-import { BARREL_TYPE, BLOCK_TYPE, CRAB_TYPE, RUNNER_TYPE, barrelBounds, controlRunner } from './actors';
-import { actorSheet, art, preloadImages } from './art';
+import {
+	BARREL_TYPE, BLOCK_TYPE, BOX_TYPE, CRAB_TYPE, RUNNER_TYPE, SPIKES_TYPE,
+	barrelBounds, controlRunner, isEnemy, patrol,
+} from './actors';
+import { actorSheet, art, coveSheet, preloadImages, propImage } from './art';
 import { getCharacter } from './characters';
+import type { Course } from './courses';
 import { COIN_TYPE } from './coins';
 import { addCourseHud } from './interface';
 import type { createSound } from './sound';
@@ -13,7 +17,8 @@ import { loadCourse, prefetchCourse } from './resources';
 const viewHeight = 10.5;
 export type Stage = ReturnType<typeof createStage>;
 
-export function coastalTrail(name: Parameters<typeof loadCourse>[0]) {
+export function createTrail({ id, background }: Course) {
+	const backgroundImage = art(background);
 	let width = 0;
 	const camera = createCamera({
 		perspective: Perspectives.Fixed2D, zoom: viewHeight, position: [0, -7.5, 12], damping: 1, skipDebugOrbit: true,
@@ -32,45 +37,55 @@ export function coastalTrail(name: Parameters<typeof loadCourse>[0]) {
 	});
 
 	async function load() {
-		const map = await loadCourse(name);
+		const map = await loadCourse(id);
 		const tiles = map.tilemap;
 		const terrain = tiles?.layers[0];
-		if (!tiles || !terrain) throw new Error('Missing terrain in ' + name);
+		if (!tiles || !terrain) throw new Error('Missing terrain in ' + id);
 		width = terrain.width * tiles.tileWidth / tiles.pixelsPerUnit;
 		const character = getCharacter(getGlobal<string>('character'));
 		await preloadImages([
-			...tiles.atlases.map(atlas => atlas.image), actorSheet.file,
+			...tiles.atlases.map(atlas => atlas.image), actorSheet.file, propImage,
+			...(map.entities.some(e => isEnemy(e.catalog?.typeId)) ? [coveSheet.file] : []),
 			art(character.sheet), art(character.icon),
-			art('sea.png'), art('coin-icon.png'),
+			backgroundImage, art('coin-icon.png'),
 		]);
 		return map;
 	}
 
-	return { camera, load, prefetch: () => prefetchCourse(name) };
+	return {
+		camera, load,
+		stageArgs: [{ gravity: { x: 0, y: -26, z: 0 }, backgroundImage, defaultLighting: false }, camera] as const,
+		prefetch: () => Promise.all([prefetchCourse(id), preloadImages([backgroundImage])]),
+	};
 }
 
 interface CourseOptions {
-	trail: ReturnType<typeof coastalTrail>;
+	trail: ReturnType<typeof createTrail>;
 	number: number;
 	name: string;
+	times: number[];
 	sound: ReturnType<typeof createSound>;
 	prepareNext: () => Promise<unknown>;
 	prefetchNext?: () => Promise<unknown>;
 	leave: (won: boolean, prepare?: () => Promise<unknown>) => Promise<void>;
 }
 
-export function setUpCourse(stage: Stage, { trail, number, name, sound, prepareNext, prefetchNext = prepareNext, leave }: CourseOptions) {
+export function setUpCourse(stage: Stage, { trail, number, name, sound, times, prepareNext, prefetchNext = prepareNext, leave }: CourseOptions) {
 	let prepared: Promise<LevelDocument> | undefined;
 	let respawn: Vec3;
 	let runner: ZylemSprite | undefined;
 	let runnerControl: ReturnType<typeof controlRunner> | undefined;
-	const blocks = new Set<ZylemBox>();
-	const barrels = new Set<ZylemCylinder>();
+	const blocks = new Set<ZylemSprite>();
+	const barrels = new Set<ZylemSprite>();
+	const boxes = new Set<ZylemSprite>();
+	const thrown = new Set<ZylemSprite>();
 	let leaving = false;
 	let hurtTime = 0;
+	let stunTime = 0;
 	let graceTime = 0;
 	let bounceGrace = 0;
 	let noticeTime = 0;
+	let elapsed = 0;
 
 	function prepare() {
 		prepared ??= trail.load().then(map => {
@@ -118,7 +133,8 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, prepareN
 	function bindRunner(player: ZylemSprite, start: Vec3) {
 		runner = player;
 		respawn = start;
-		runnerControl = controlRunner(player, () => !leaving && hurtTime === 0, () => sound.play('jump'));
+		runnerControl = controlRunner(player, boxes, thrown,
+			() => !leaving && hurtTime === 0 && stunTime === 0, () => sound.play('jump'));
 		trail.camera.addTarget(player);
 		player.onDestroy(() => {
 			trail.camera.removeTarget(player);
@@ -133,14 +149,16 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, prepareN
 				destroy(other);
 				setGlobal('coins', (getGlobal<number>('coins') ?? 0) + 1);
 				sound.play('coin');
-			} else if (other.collisionType === CRAB_TYPE) {
+			} else if (other.collisionType === SPIKES_TYPE) {
+				hurt();
+			} else if (isEnemy(other.collisionType)) {
 				if (bounceGrace > 0) return;
 				const control = runnerControl;
 				const character = getCharacter(getGlobal<string>('character'));
 				const runnerPos = player.getPosition();
 				const crabPos = other.getPosition();
 				const vy = control?.movement.getVerticalVelocity() ?? 0;
-				const stomped = character.abilities.canBounceEnemies
+				const stomped = other.collisionType === CRAB_TYPE && character.abilities.canBounceEnemies
 					&& control !== undefined
 					&& !control.movement.isGrounded()
 					&& vy <= 0.5
@@ -185,24 +203,29 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, prepareN
 	}
 
 	stage.setInputConfiguration(defaultTouchControls('p1', {
-		joysticks: 'left', buttons: ['A', 'B'], theme: 'lagoon',
-		buttonAccents: { A: '#f6ba6b', B: '#6fd3e8' },
-		buttonLabels: { A: 'Jump', B: 'Run' },
+		joysticks: 'left', buttons: ['A', 'B', 'X'], theme: 'lagoon',
+		buttonAccents: { A: '#f6ba6b', B: '#6fd3e8', X: '#ffe597' },
+		buttonLabels: { A: 'Jump', B: 'Run', X: 'Box' },
 		override: {
 			style: { bottom: 'calc(var(--mobile-shell-bottom-bar-height, 0px) + env(safe-area-inset-bottom, 0px))' },
 			joysticks: { left: { size: 104, thumbSize: 44, maxDistance: 34 } },
 			buttons: {
 				A: { position: { right: '24px', bottom: '32px' } },
 				B: { position: { right: '108px', bottom: '32px' } },
+				X: { position: { right: '66px', bottom: '110px' } },
 			},
 		},
 	}));
-	addCourseHud(stage, number + ' / ' + name);
+	addCourseHud(stage, number + ' / ' + name, () => times[number - 1]!,
+		() => runnerControl?.boxAction() ?? '');
 	stage.onSetup(async ({ me }) => {
+		elapsed = times[number - 1] = 0;
 		leaving = false;
-		hurtTime = graceTime = bounceGrace = noticeTime = 0;
+		hurtTime = graceTime = bounceGrace = noticeTime = stunTime = 0;
 		blocks.clear();
 		barrels.clear();
+		boxes.clear();
+		thrown.clear();
 		setGlobal('level', number);
 		setGlobal('notice', '');
 		try {
@@ -212,15 +235,40 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, prepareN
 				throw new Error('Missing runner spawn position in ' + name);
 			// Level Builder creates fresh live entities each time a course returns to Play.
 			me.onEntityAdded(entity => {
-				if (!(entity instanceof ZylemSprite || entity instanceof ZylemZone || entity instanceof ZylemBox || entity instanceof ZylemCylinder)) return;
+				if (!(entity instanceof ZylemSprite || entity instanceof ZylemZone)) return;
 				const active = getActiveLevelDocument() ?? map;
 				const placement = active.entities.find(e => e.name === entity.name);
-				if (entity instanceof ZylemBox && placement?.catalog?.typeId === BLOCK_TYPE) {
+				if (entity instanceof ZylemSprite && placement && isEnemy(placement.catalog?.typeId)) {
+					patrol(entity, placement.props,
+						() => leaving || hurtTime || graceTime || stunTime ? undefined : runner,
+						() => {
+							sound.play('howl');
+							if (getCharacter(getGlobal<string>('character')).abilities.immuneToHowl) return;
+							stunTime = 0.75;
+							notify('Stunned!', stunTime);
+						});
+					return;
+				}
+				if (entity instanceof ZylemSprite && placement?.catalog?.typeId === BOX_TYPE) {
+					boxes.add(entity);
+					entity.onDestroy(() => { boxes.delete(entity); thrown.delete(entity); });
+					entity.onCollision(({ other }) => {
+						if (!thrown.has(entity) || other.markedForRemoval) return;
+						if (isEnemy(other.collisionType)) {
+							thrown.delete(entity);
+							destroy(other);
+							destroy(entity);
+							sound.play('start');
+						}
+					}, { phase: 'enter' });
+					return;
+				}
+				if (entity instanceof ZylemSprite && placement?.catalog?.typeId === BLOCK_TYPE) {
 					blocks.add(entity);
 					entity.onDestroy(() => blocks.delete(entity));
 					return;
 				}
-				if (entity instanceof ZylemCylinder && placement?.catalog?.typeId === BARREL_TYPE) {
+				if (entity instanceof ZylemSprite && placement?.catalog?.typeId === BARREL_TYPE) {
 					barrels.add(entity);
 					entity.onDestroy(() => barrels.delete(entity));
 					return;
@@ -238,8 +286,20 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, prepareN
 			setGlobal('notice', 'Could not load the trail.');
 		}
 	});
-	stage.onUpdate(({ delta }) => {
+	stage.onUpdate(({ delta, game }) => {
 		if (!runner || leaving) return;
+		for (const box of thrown) {
+			// After a miss, a resting box is a platform again, even if an enemy walks into it.
+			const velocity = box.getVelocity();
+			if (velocity && Math.hypot(velocity.x, velocity.y) < 0.1) thrown.delete(box);
+			if ((box.getPosition()?.y ?? 0) < -18) destroy(box);
+		}
+		if (!game?.isTransitioning()) {
+			elapsed += delta;
+			// Round each split once so adding the displayed times gives the exact total.
+			times[number - 1] = Math.round(elapsed * 100);
+		}
+		if (stunTime > 0) stunTime = Math.max(0, stunTime - delta);
 		if (noticeTime > 0 && (noticeTime -= delta) <= 0) setGlobal('notice', '');
 		if (bounceGrace > 0) bounceGrace = Math.max(0, bounceGrace - delta);
 		if (hurtTime > 0) {
@@ -307,6 +367,8 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, prepareN
 		trail.camera.clearTargets();
 		blocks.clear();
 		barrels.clear();
+		boxes.clear();
+		thrown.clear();
 		runner = undefined;
 		runnerControl = undefined;
 	});

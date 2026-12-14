@@ -23,6 +23,7 @@ export const normalizePathname = (pathname: string) => {
 };
 
 export const getDemoRouteSlug = (demoId: string) => {
+    if (demoId === 'zuchons-watch') return 'zuchons-quest';
     return fallbackDemoRouteSlug(demoId);
 };
 

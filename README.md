@@ -24,17 +24,25 @@ Vite serves the app on [http://localhost:9001](http://localhost:9001) by default
 
 Run `pnpm build` followed by `pnpm preview` to try the production bundle locally. On localhost, Vite proxies demo assets through `/cdn`. The deployed gallery loads them directly from the CDN.
 
-### Zuchon's Watch
+### Zuchons Quest
 
-Open **Game Demos → Zuchon's Watch** and choose **New game** or press Enter. Move with ←/→ or A/D and hold ↑ or Space for a higher jump. On touchscreens, use the stick and A. Click **Sound** or press M to toggle music and effects. [Play locally](http://localhost:9001/demos/zuchons-watch)
+Open **Game Demos → Zuchons Quest**. Click or tap the title screen or press Enter, then choose a Zuchon and select **Start**. Move with ←/→ or A/D, hold Shift to run and hold ↑ or Space for a higher jump. On touchscreens, use the stick and **Jump**, **Run** and **Box** buttons. Press M to toggle sound, or use **Sound** from Character Select onward. [Play locally](http://localhost:9001/demos/zuchons-quest)
 
-During either course, choose **Level Mesh** to edit the current level. The toolbar keeps the side view, the live actors and collected coins in their current state. Use the camera menu to choose another view.
+Land on a wooden box and press **X** or tap **Box** to lift it. Press again to throw it in the direction you're facing. All six Zuchons can jump while carrying a box, but they walk at 65% speed and can't sprint. Only Captain and Green Astronaut can push barrels.
 
-Harbor Approach runs for 48 tiles and holds 12 coins. Near the flag, the game prefetches the 96-tile Copper Coast and its 24 coins. At the gate, gameplay pauses and the Zuchon idles as a black iris closes around it. The iris opens on the next spawn once the course is ready. Reach the lighthouse door for **You Win**. Both courses share three lives. Spikes, crabs and pits cost a life, and Copper Coast has a checkpoint. Losing the last life opens **Game Over**. Play again resets both courses. [Harbor Approach map](public/beacon-run/harbor-approach.tmj) · [Copper Coast map](public/beacon-run/copper-coast.tmj)
+In the four Cove courses, throw boxes to defeat crabs, seagulls and coyotes. A nearby coyote's howl stuns you for 0.75 seconds unless you're playing as Zoot Suit Rival or Pachuca. It can howl again after you leave its range and return. Touching a coyote costs any character a life.
 
-`sprites.png` has eight columns and two rows. The two HUD portraits preserve the frame proportions. After editing `public/beacon-run/tiles.png`, run `pnpm run build:beacon-tiles` to regenerate the padded 160 × 160 tiles both maps use. [Sprite dimensions](src/demos/zuchons-watch/art.ts) · [Shared tileset](public/beacon-run/copper-coast.tsj) · [Tile packing script](repo-actions/build-beacon-tiles.mjs)
+The clock resets at each gate. Pauses and transitions are excluded. Finish Station Deck to compare all ten course times and their total. Lower is better.
 
-To recreate Zuchon's Watch as an editable local Creator project, run `pnpm run creator:zuchons-watch`. The importer converts both Tiled courses into native stage modules that you can edit, save and play in Level Builder. [Creator setup and authoring notes](src/demos/zuchons-watch/CREATOR.md)
+The title starts with the landscape and logo. After a win, choose **Back to title** or press Enter to see your Zuchon join the scene. Each of the six characters can appear once. Wins survive replays and reloads in the same browser tab.
+
+During any course, choose **Level Mesh** to edit the current level. The toolbar keeps the side view, the live actors and collected coins in their current state. Use the camera menu to choose another view.
+
+The ten courses share three lives and 92 coins. Start in Harbor Approach and Copper Coast, then follow the flags, doors and arches through Captain's Cove, Lighthouse Pier, Swing Street, Jazz Row, Crown Gardens and Rose Terrace. Cross Lunar Lookout outside, then reach the airlock inside Station Deck to win. Each course prefetches the next one near the exit. Play again resets the run. [Course order and backgrounds](src/demos/zuchons-watch/courses.ts)
+
+All ten courses use [quest-props.png](public/beacon-run/quest-props.png) for boxes, barrels, spikes, blocks and planks. [cove-enemies.png](public/beacon-run/cove-enemies.png) contains the seagull and coyote animations. Crabs and coins use `sprites.png`. After editing `public/beacon-run/tiles.png`, run `pnpm run build:beacon-tiles` to regenerate the padded 160 × 160 tiles for the original two courses. The eight new maps use the 32 × 32 grids in `coast.tsj`, `city.tsj`, `garden.tsj` and `moon.tsj`. [Sprite dimensions](src/demos/zuchons-watch/art.ts) · [Shared tileset](public/beacon-run/copper-coast.tsj) · [Tile packing script](repo-actions/build-beacon-tiles.mjs)
+
+To recreate Zuchons Quest as an editable local Creator project, run `pnpm run creator:zuchons-watch`. The importer converts all ten Tiled courses into native stage modules that you can edit, save and play in Level Builder. [Creator setup and authoring notes](src/demos/zuchons-watch/CREATOR.md)
 
 ### Multiplayer (optional)
 

@@ -16,7 +16,7 @@ import { courses, readCourse } from './repo-actions/read-zuchons-watch-course';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Ship the HUD's total without sending the second Tiled map to the title screen.
+// Ship the HUD's total without loading the whole route at the title screen.
 const coinTotalModule = 'virtual:zuchons-watch-coin-total';
 const beaconCoinTotal: Plugin = {
 	name: 'zuchons-watch-coin-total',

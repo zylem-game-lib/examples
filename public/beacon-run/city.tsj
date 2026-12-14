@@ -1,0 +1,237 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "name": "city",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "tilecount": 320,
+  "columns": 20,
+  "image": "city-tiles.png",
+  "imagewidth": 640,
+  "imageheight": 512,
+  "spacing": 0,
+  "margin": 0,
+  "tiles": [
+    {
+      "id": 300,
+      "type": "sidewalk-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 301,
+      "type": "sidewalk-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 302,
+      "type": "sidewalk-3",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 303,
+      "type": "road-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 304,
+      "type": "road-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 305,
+      "type": "road-3",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 306,
+      "type": "brick-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 307,
+      "type": "brick-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 308,
+      "type": "brick-3",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 309,
+      "type": "sill-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "oneWay"
+        }
+      ]
+    },
+    {
+      "id": 310,
+      "type": "sill-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "oneWay"
+        }
+      ]
+    },
+    {
+      "id": 311,
+      "type": "sill-3",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "oneWay"
+        }
+      ]
+    },
+    {
+      "id": 312,
+      "type": "curb-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 313,
+      "type": "curb-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 314,
+      "type": "road-line-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 315,
+      "type": "road-line-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 316,
+      "type": "masonry-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 317,
+      "type": "masonry-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 318,
+      "type": "shop-ledge-1",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "oneWay"
+        }
+      ]
+    },
+    {
+      "id": 319,
+      "type": "shop-ledge-2",
+      "properties": [
+        {
+          "name": "collision",
+          "type": "string",
+          "value": "oneWay"
+        }
+      ]
+    }
+  ]
+}

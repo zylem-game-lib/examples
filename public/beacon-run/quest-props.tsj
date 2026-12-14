@@ -1,0 +1,21 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "Quest Props",
+  "tilewidth": 160,
+  "tileheight": 160,
+  "tilecount": 5,
+  "columns": 5,
+  "image": "quest-props.png",
+  "imagewidth": 840,
+  "imageheight": 168,
+  "margin": 4,
+  "spacing": 8,
+  "tiles": [
+    { "id": 0, "type": "box" },
+    { "id": 1, "type": "barrel" },
+    { "id": 2, "type": "spikes" },
+    { "id": 3, "type": "block" },
+    { "id": 4, "type": "plank", "properties": [{ "name": "collision", "type": "string", "value": "oneWay" }] }
+  ]
+}

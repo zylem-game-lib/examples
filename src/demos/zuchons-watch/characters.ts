@@ -22,6 +22,7 @@ export interface CharacterStats {
 }
 
 export interface CharacterAbilities {
+	immuneToHowl: boolean;
 	canBreakBlocks: boolean;
 	canPushBarrels: boolean;
 	canBounceEnemies: boolean;
@@ -53,6 +54,7 @@ const baseStats: CharacterStats = {
 };
 
 const baseAbilities: CharacterAbilities = {
+	immuneToHowl: false,
 	canBreakBlocks: false,
 	canPushBarrels: false,
 	canBounceEnemies: false,
@@ -98,8 +100,9 @@ export const characters: readonly CharacterDefinition[] = [
 		'zoot-suit-rival',
 		'Zoot Suit Rival',
 		'boardwalk-brass.flac',
-		'Fast sprint · Long coyote time',
+		'Fast sprint · Long coyote time · Immune to howls',
 		zootSuitStats,
+		{ immuneToHowl: true },
 	),
 	defineCharacter(
 		'green-astronaut',
@@ -121,8 +124,9 @@ export const characters: readonly CharacterDefinition[] = [
 		'pachuca',
 		'Pachuca',
 		'pier-pressure.flac',
-		'Fast sprint · Long coyote time',
+		'Fast sprint · Long coyote time · Immune to howls',
 		zootSuitStats,
+		{ immuneToHowl: true },
 	),
 	defineCharacter(
 		'purple-astronaut',

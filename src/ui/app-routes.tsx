@@ -8,11 +8,11 @@ export const appRoutes: RouteDefinition[] = [
     path: HOME_ROUTE,
     component: ExampleWorkspace,
   },
-  {
-    path: '/demos/beacon-run',
+  ...['/demos/beacon-run', '/demos/zuchons-watch'].map((path) => ({
+    path,
     component: () => <Navigate href={({ location }) =>
       getDemoRoutePath('zuchons-watch') + location.search + location.hash} />,
-  },
+  })),
   ...examples.map((example) => ({
     path: example.routePath,
     component: ExampleWorkspace,

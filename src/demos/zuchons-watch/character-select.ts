@@ -1,4 +1,4 @@
-import { createCamera, createStage, Perspectives } from '@zylem/game-lib/core';
+import { createCamera, Perspectives, type createStage } from '@zylem/game-lib/core';
 import { createRect, createSprite } from '@zylem/game-lib/entity';
 import { getGlobal, globalChange, setGlobal } from '@zylem/game-lib/globals';
 import { createCharacterSheet } from './art';
@@ -14,12 +14,15 @@ const rowOffsets = [-60, 54] as const;
 const selectedFill = '#1b142d';
 const idleBorder = '#3b3054';
 
-export function createCharacterSelectStage(backgroundImage: string, onStart: () => void) {
-	const camera = createCamera({
+type Stage = ReturnType<typeof createStage>;
+
+export function createCharacterSelectCamera() {
+	return createCamera({
 		perspective: Perspectives.Fixed2D, zoom: 432, position: [0, 0, 12], damping: 1, skipDebugOrbit: true,
 	});
-	const stage = createStage({ backgroundImage, defaultLighting: false }, camera);
+}
 
+export function setupCharacterSelectStage(stage: Stage, onStart: () => void) {
 	function select(id: CharacterId) {
 		setGlobal('character', id);
 	}
@@ -124,6 +127,4 @@ export function createCharacterSelectStage(backgroundImage: string, onStart: () 
 		const next = characters[row * columns + col];
 		if (next) select(next.id);
 	});
-
-	return stage;
 }
