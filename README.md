@@ -24,6 +24,12 @@ Vite serves the app on [http://localhost:9001](http://localhost:9001) by default
 
 Run `pnpm build` followed by `pnpm preview` to try the production bundle locally. On localhost, Vite proxies demo assets through `/cdn`. The deployed gallery loads them directly from the CDN.
 
+### Mobile landscape play
+
+On a phone or tablet, rotate an active demo into landscape to hide the bottom menu and build label. The game uses the available viewport height, and its touch controls no longer reserve space for the hidden menu.
+
+Tap **Show menu** in the upper-right corner to access the demos or editor, then **Hide menu** to return to play. Rotating back to portrait restores the bottom bar. Rotation keeps the current game running; the home screen keeps its browsing controls in either orientation.
+
 ### Zuchons Quest
 
 Open **Game Demos → Zuchons Quest**. Click or tap the title screen or press Enter, then choose a Zuchon and select **Start**. Move with ←/→ or A/D, hold Shift to run and hold ↑ or Space for a higher jump. On touchscreens, use the stick and **Jump**, **Run** and **Box** buttons. Press M to toggle sound, or use **Sound** from Character Select onward. [Play locally](http://localhost:9001/demos/zuchons-quest)

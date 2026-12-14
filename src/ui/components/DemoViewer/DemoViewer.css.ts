@@ -10,6 +10,11 @@ export const viewer = style({
 	flexDirection: 'column',
 });
 
+export const viewerMobile = style({
+	height: '100%',
+	minHeight: 0,
+});
+
 export const container = style({
 	position: 'relative',
 	display: 'flex',

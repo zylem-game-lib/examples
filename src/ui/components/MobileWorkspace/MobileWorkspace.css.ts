@@ -20,6 +20,12 @@ export const shell = style({
     `radial-gradient(circle at top, color-mix(in srgb, ${vars.colors.primary} 12%, transparent), transparent 42%)`,
     vars.colors.background,
   ].join(', '),
+  selectors: {
+    '&[data-mobile-menu-hidden="true"]': {
+      // Games use this offset to keep their touch controls above the menu.
+      vars: { '--mobile-shell-bottom-bar-height': '0px' },
+    },
+  },
 });
 
 export const viewerLayer = style({
@@ -49,6 +55,15 @@ export const drawer = style({
   opacity: 0,
   pointerEvents: 'none',
   transition: 'transform 0.24s ease, opacity 0.24s ease',
+  selectors: {
+    [`${shell}[data-mobile-landscape="true"] &`]: {
+      minHeight: 0,
+      maxHeight: `calc(100% - ${bottomBarHeight} - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 4rem)`,
+    },
+    [`${shell}[data-mobile-menu-hidden="true"] &`]: {
+      display: 'none',
+    },
+  },
 });
 
 export const drawerOpen = style({
@@ -168,6 +183,35 @@ export const bottomBar = style({
   borderTop: `1px solid color-mix(in srgb, ${vars.colors.border} 84%, transparent)`,
   background: `linear-gradient(180deg, color-mix(in srgb, ${vars.colors.surface} 95%, black 5%), color-mix(in srgb, ${vars.colors.background} 94%, black 6%))`,
   boxShadow: '0 -10px 32px rgba(0, 0, 0, 0.26)',
+  selectors: {
+    [`${shell}[data-mobile-menu-hidden="true"] &`]: {
+      display: 'none',
+    },
+  },
+});
+
+export const landscapeMenuButton = style({
+  position: 'absolute',
+  top: `max(${vars.spacing.sm}, env(safe-area-inset-top))`,
+  right: `max(${vars.spacing.sm}, env(safe-area-inset-right))`,
+  zIndex: 110,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '2.75rem',
+  height: '2.75rem',
+  padding: vars.spacing.sm,
+  border: `1px solid ${vars.colors.border}`,
+  borderRadius: vars.borders.radius,
+  background: `color-mix(in srgb, ${vars.colors.background} 82%, transparent)`,
+  color: vars.colors.text,
+  cursor: 'pointer',
+  selectors: {
+    '&:focus-visible': {
+      outline: `2px solid ${vars.colors.primary}`,
+      outlineOffset: '2px',
+    },
+  },
 });
 
 export const bottomButton = style({

@@ -132,6 +132,14 @@ export const [demoViewportStore, setDemoViewportStore] =
 		),
 	});
 
+export const isMobileLandscapeViewport = () => {
+	const { width, height } = demoViewportStore.browserViewportSize;
+	return (
+		isMobileShellViewportMode(demoViewportStore.viewportControlsMode) &&
+		width > height
+	);
+};
+
 export const setViewportProfile = (viewportProfile: DeviceProfile) => {
 	setDemoViewportStore('viewportProfile', viewportProfile);
 };

@@ -1,9 +1,18 @@
-import { Component, For, Show, createMemo } from 'solid-js';
+import {
+  Component,
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  on,
+} from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import type { ExampleConfig } from '../../../examples-config';
 import DemoViewer from '../DemoViewer/DemoViewer';
 import DemoPreviewImage from '../DemoPreviewImage/DemoPreviewImage';
 import { getZylemEditorElement } from '../../../editor-host';
+import { isMobileLandscapeViewport } from '../../../store/demoViewportStore';
 import {
   appStore,
   getFilteredExampleSections,
@@ -62,6 +71,36 @@ const MobileWorkspace: Component = () => {
   const filteredSections = createMemo(() => getFilteredExampleSections());
   const activeExampleName = () =>
     appStore.activeExample?.name ?? 'Browse demos';
+  const landscapeGame = createMemo(() =>
+    Boolean(appStore.activeExample) && isMobileLandscapeViewport(),
+  );
+  const [landscapeMenuOpen, setLandscapeMenuOpen] = createSignal(false);
+  const menuHidden = () => landscapeGame() && !landscapeMenuOpen();
+
+  const closeMenu = () => {
+    setLandscapeMenuOpen(false);
+    setMobileDemoDrawerOpen(false);
+    getZylemEditorElement()?.closePanel();
+  };
+
+  // Changing presentation must keep the running game mounted.
+  createEffect(
+    on(
+      [landscapeGame, () => appStore.activeExample?.id],
+      ([landscape]) => {
+        setLandscapeMenuOpen(false);
+        if (landscape) closeMenu();
+      },
+    ),
+  );
+
+  const toggleLandscapeMenu = () => {
+    if (landscapeMenuOpen()) {
+      closeMenu();
+    } else {
+      setLandscapeMenuOpen(true);
+    }
+  };
 
   const handleStageInteract = () => {
     if (appStore.mobileDemoDrawerOpen) {
@@ -84,7 +123,12 @@ const MobileWorkspace: Component = () => {
   };
 
   return (
-    <div class={styles.shell} data-mobile-shell>
+    <div
+      class={styles.shell}
+      data-mobile-shell
+      data-mobile-landscape={landscapeGame() ? 'true' : 'false'}
+      data-mobile-menu-hidden={menuHidden() ? 'true' : 'false'}
+    >
       <div class={styles.viewerLayer}>
         <DemoViewer
           layout="mobile"
@@ -93,12 +137,34 @@ const MobileWorkspace: Component = () => {
         />
       </div>
 
+      <Show when={landscapeGame()}>
+        <button
+          type="button"
+          class={styles.landscapeMenuButton}
+          data-mobile-menu-toggle
+          onClick={toggleLandscapeMenu}
+          aria-label={menuHidden() ? 'Show menu' : 'Hide menu'}
+          aria-controls="mobile-bottom-bar"
+          aria-expanded={!menuHidden()}
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d={menuHidden() ? 'M4 6H20M4 12H20M4 18H20' : 'M6 6L18 18M18 6L6 18'}
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </Show>
+
       <section
         id="mobile-demo-drawer"
         class={`${styles.drawer} ${appStore.mobileDemoDrawerOpen ? styles.drawerOpen : ''}`}
         data-mobile-demo-drawer
         data-state={appStore.mobileDemoDrawerOpen ? 'open' : 'closed'}
         aria-hidden={!appStore.mobileDemoDrawerOpen}
+        inert={!appStore.mobileDemoDrawerOpen}
       >
         <div class={styles.drawerHandle} />
         <div class={styles.drawerScrollArea}>
@@ -156,7 +222,13 @@ const MobileWorkspace: Component = () => {
         </div>
       </section>
 
-      <div class={styles.bottomBar}>
+      <div
+        id="mobile-bottom-bar"
+        class={styles.bottomBar}
+        data-mobile-bottom-bar
+        aria-hidden={menuHidden()}
+        inert={menuHidden()}
+      >
         <button
           type="button"
           class={`${styles.bottomButton} ${appStore.mobileDemoDrawerOpen ? styles.bottomButtonActive : ''}`}
