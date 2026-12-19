@@ -77,14 +77,19 @@ export default function createDemo() {
 
 	function changeStage(next: typeof title, prepare?: (signal: AbortSignal) => Promise<unknown>) {
 		const isCourse = (stage: typeof title | null) => stage !== null && courseStages.includes(stage);
+		const current = game.getCurrentStage();
+		const duration = 1.2;
+		const restore = current === title || current === characterSelect
+			? sound.fadeMusic(duration / 2 * 1000)
+			: undefined;
 		return game.goToStage(next, { transition: {
-			duration: 1.2,
+			duration,
 			cover: {
-				close: isCourse(game.getCurrentStage()) ? 'iris' : 'dissolve',
+				close: isCourse(current) ? 'iris' : 'dissolve',
 				open: isCourse(next) ? 'iris' : 'dissolve',
 				color: '#000000', focus: heroName, animation: 'idle', prepare,
 			},
-		} });
+		} }).finally(restore);
 	}
 
 	async function advanceMenu() {
@@ -145,9 +150,14 @@ export default function createDemo() {
 		});
 	});
 
-	for (const menu of [title, characterSelect, youWin, gameOver]) {
+	for (const [menu, track] of [
+		[title, 'beyond-the-lighthouse.flac'],
+		[characterSelect, 'paws-on-deck.flac'],
+		[youWin, undefined],
+		[gameOver, undefined],
+	] as const) {
 		menu.onSetup(() => {
-			sound.course(false);
+			sound.setMusic(track);
 			setGlobal('notice', '');
 			void trails[0]!.prefetch().catch(() => {});
 		});

@@ -40,7 +40,7 @@ In the four Cove courses, throw boxes to defeat crabs, seagulls and coyotes. A n
 
 The clock resets at each gate. Pauses and transitions are excluded. Finish Station Deck to compare all ten course times and their total. Lower is better.
 
-The title starts with the landscape and logo. After a win, choose **Back to title** or press Enter to see your Zuchon join the scene. Each of the six characters can appear once. Wins survive replays and reloads in the same browser tab.
+The title shows all six Zuchons and the landscape in grayscale, with the logo in color. After a win, choose **Back to title** or press Enter to see your Zuchon in color. Win with all six to restore the landscape's colors. Wins survive replays and reloads in the same browser tab.
 
 During any course, choose **Level Mesh** to edit the current level. The toolbar keeps the side view, the live actors and collected coins in their current state. Use the camera menu to choose another view.
 

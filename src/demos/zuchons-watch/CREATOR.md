@@ -21,9 +21,19 @@ The Workbench lists 14 stages. **Stage 1** is the title and **Stage 2** is Chara
 | 11 | Lunar Lookout | Lunar Lookout (outside) | 7 | Station airlock |
 | 12 | Lunar Lookout | Station Deck (inside) | 7 | Final airlock |
 
-Click or tap the title screen or press Enter to open Character Select. Finish Station Deck to reach **Stage 13** (You Win). Choose **Back to title** or press Enter to see the winning Zuchon join the scene. The title remembers each winner for the browser tab session, including reloads. After **Stage 14** (Game Over), **Play again** returns to Character Select. Collecting all 92 coins is optional.
+Click or tap the title screen or press Enter to open Character Select. Finish Station Deck to reach **Stage 13** (You Win). Choose **Back to title** or press Enter to return. After **Stage 14** (Game Over), **Play again** returns to Character Select. Collecting all 92 coins is optional.
+
+All six Zuchons and the landscape start in grayscale. The logo stays in color. Each victory restores the winning Zuchon's colors on the title screen. Win with all six Zuchons to restore the landscape. The title remembers each winner for the browser tab session, including reloads.
+
+The title plays **Beyond the Lighthouse**. If the browser blocks autoplay, press **→** to hear it without leaving the title. **Paws on Deck** plays while you browse the six characters. Starting a run switches to your Zuchon's theme. Press **M** to mute or resume the music and effects.
 
 Each course has its own clock. The win screen adds the ten times to the hundredth of a second. Pauses and transitions are excluded. Starting a new run clears the times.
+
+## Title artwork
+
+Open **Stage 1 → UI & HUD** in the Workbench, or choose **Arrange and animate** in HUD Creator. Select the background, a character or the logo. Drag to move it, enter X and Y, or use the arrow keys. Hold Shift for 10-pixel steps. **Full color** previews all six wins without changing progress.
+
+Choose **Float vertically**, **Sway horizontally** or **Pulse**. Set the cycle in seconds and the travel in pixels or pulse in percent. **Save layout** writes the positions and animations to `src/title.hud.ts` and restarts the preview. **HUD elements** opens the same animation controls for text, rectangles, ovals and pictures.
 
 ## Using boxes and barrels
 
@@ -43,7 +53,7 @@ Open **Stage 3** in Game mode, switch to **Level Builder**, select a coin and mo
 
 ## Authoring the game
 
-1. Keep the 14 stage calls in the order above so the Workbench can identify each course. The title uses eight separate sprites from `zuchons-quest-layers.psd`. Edit the background, six character positions and logo in `src/title-screen.ts`. Replace `quest-logo.png` to change the lettering. Counters, notices and buttons use native text in `src/interface.ts`.
+1. Keep the 14 stage calls in the order above so the Workbench can identify each course. The title uses eight separate sprites from `zuchons-quest-layers.psd`. The 1448 × 1086 composition fits inside the playfield with a soft backdrop on wide screens. Replace `quest-logo.png` to change the lettering. Counters, notices and buttons use native text in `src/interface.ts`.
 2. Open **Variables** to inspect the game globals. `lives` starts at 3 and `coins` at 0. `coinTotal` comes from the coin placements in all ten courses. Saving an added or removed coin updates the total when the preview rebuilds. The gallery calculates it at build time, so the title needs only Harbor Approach. `level` holds the last course entered (0 at the title), `muted` controls effects and music, and `notice` supplies the transient HUD message.
 3. Edit placed objects in Level Builder or the generated level module in Code mode. A Tiled point of class `Entity` selects its sprite factory with `entityType`, which becomes the native placement's `catalog.typeId`. Place `beacon-box` for a throwable box and `beacon-barrel` for a barrel. All courses use `quest-props.png`. In the first two maps, local tile ID 4 in `quest-props.tsj` is a one-way plank and ID 2 marks spikes over a hurt zone. Later courses use `beacon-spikes` sensors. A `Zone` rectangle selects `hurt`, `checkpoint`, `preload` or `finish` with its `action` property. The `beacon-runner` point places the hero and defines the initial respawn. The `trail-respawn` point marks Copper Coast’s checkpoint respawn.
 4. Use the Platformer 2D behavior and a sprite sheet for the Zuchon. Set `maxJumps` to 1 and `coyoteTime` to 0.25 for a quarter-second grace period after running off a ledge. In `src/actors.ts`, each actor names its own cells in the shared sheet. Zylem displays the first named cell during the iris reveal. Gameplay then advances the Zuchon's idle and run animations, the crab's scuttle and the coin's spin. `src/level.ts` connects contacts, checkpoints, camera targets and touch input. Each entry in `src/characters.ts` assigns a FLAC theme to a Zuchon. `src/sound.ts` starts the selected theme in Harbor Approach, keeps it playing through Station Deck and stops it on the result screen.

@@ -61,16 +61,44 @@ async function expectTitle(host: Locator, winners: CharacterId[] = []) {
 	await expect.poll(() => host.evaluate((element, ids) => {
 		const stage = (element as ZylemGameElement).game?.getCurrentStage();
 		if (!stage?.getEntityByName('Zuchons Quest')) return;
+		// Sample each title texture separately so overlapping sprites can't hide a color error.
+		const sample = document.createElement('canvas');
+		sample.width = sample.height = 32;
+		const ctx = sample.getContext('2d', { willReadFrequently: true })!;
 		const layers = ['Title background', 'Zuchons Quest', ...ids.map(id => 'Title ' + id)];
 		return layers.map(name => {
 			const sprite = stage.getEntityByName(name) as ZylemSprite;
-			return [sprite?.options.images?.[0]?.file.split('/').pop(), sprite?.group?.visible];
+			const layer = sprite?.group?.children[0] as Sprite | undefined;
+			const image = layer?.material.map?.image as CanvasImageSource | undefined;
+			if (!sprite?.group?.visible || !layer?.visible || !image) return;
+			ctx.clearRect(0, 0, 32, 32);
+			ctx.drawImage(image, 0, 0, 32, 32);
+			const { data } = ctx.getImageData(0, 0, 32, 32);
+			const inColor = data.some((r, i) => i % 4 === 0 && data[i + 3]! > 128 &&
+				(Math.abs(r - data[i + 1]!) > 10 || Math.abs(r - data[i + 2]!) > 10));
+			return [sprite.options.images?.[0]?.file.split('/').pop(), inColor];
 		});
 	}, characters.map(c => c.id))).toEqual([
-		['quest-background.png', true], ['quest-logo.png', true],
+		['quest-background.png', characters.every(c => winners.includes(c.id))], ['quest-logo.png', true],
 		...characters.map(({ id }) => [`quest-${id}.png`, winners.includes(id)]),
 	]);
 	await interactive(host);
+}
+
+async function expectFittedTitle(host: Locator) {
+	const bounds = await host.evaluate(element => {
+		const stage = (element as ZylemGameElement).game!.getCurrentStage()!;
+		const camera = stage.wrappedStage!.cameraRef!.camera;
+		const group = (stage.getEntityByName('Title background') as ZylemSprite).group!;
+		const corner = (x: number, y: number) => group.localToWorld(group.position.clone().set(x, y, 0)).project(camera);
+		const topLeft = corner(-724, 543);
+		const bottomRight = corner(724, -543);
+		return [topLeft.x, topLeft.y, bottomRight.x, bottomRight.y];
+	});
+	expect(bounds[0]).toBeCloseTo(-bounds[2]!, 4);
+	expect(bounds[1]).toBeCloseTo(1, 4);
+	expect(bounds[3]).toBeCloseTo(-1, 4);
+	expect(bounds[2]).toBeLessThanOrEqual(1.0001);
 }
 
 async function clickButton(page: Page, host: Locator, name: string) {
@@ -142,6 +170,7 @@ async function trackAudio(page: Page) {
 			if (this.buffer && this.buffer.length > 1) {
 				if (this.loop) {
 					performance.mark('beacon-music', { detail: args[1] ?? 0 });
+					performance.mark('beacon-loop-seconds', { detail: Math.round(this.buffer.duration) });
 					this.addEventListener('ended', () => performance.mark('beacon-music-stop'), { once: true });
 				} else {
 					performance.mark('beacon-effect', { detail: args[1] ?? 0 });
@@ -152,7 +181,35 @@ async function trackAudio(page: Page) {
 	});
 }
 
-test('the game can start muted and resume its music alongside gameplay effects', async ({ page }) => {
+test('title, character select and the chosen Zuchon each get a single music loop', async ({ page }) => {
+	await trackAudio(page);
+	await page.goto('/demos/zuchons-quest');
+	const host = gameHost(page);
+	await expectTitle(host);
+	// Returning to a visible tab before audio unlock must not queue a second title loop.
+	await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+	// Unlock Web Audio without leaving the title in browsers that block autoplay.
+	await page.keyboard.press('ArrowRight');
+	const loops = () => page.evaluate(() => ({
+		durations: performance.getEntriesByName('beacon-loop-seconds').map(mark => (mark as PerformanceMark).detail),
+		stops: performance.getEntriesByName('beacon-music-stop').length,
+	}));
+	await expect.poll(loops).toEqual({ durations: [45], stops: 0 });
+	await openCharacterSelect(page);
+	await expect.poll(loops).toEqual({ durations: [45, 32], stops: 1 });
+	await clickEntity(page, host, 'Card zoot-suit-rival');
+	await expect.poll(() => textOf(host, 'Character summary')).toContain('Long coyote time');
+	expect(await loops()).toEqual({ durations: [45, 32], stops: 1 });
+	await clickButton(page, host, 'Start');
+	await expect.poll(() => textOf(host, 'Course')).toBe('1 / Harbor Approach');
+	await expect.poll(loops).toEqual({ durations: [45, 32, 36], stops: 2 });
+	await reach(host, 'harbor-gate');
+	await expect.poll(() => textOf(host, 'Course')).toBe('2 / Copper Coast');
+	await interactive(host);
+	expect(await loops()).toEqual({ durations: [45, 32, 36], stops: 2 });
+});
+
+test('muting the title silences character select and gameplay until sound is enabled', async ({ page }) => {
 	await trackAudio(page);
 	const audio = () => page.evaluate(() => ({
 		effects: performance.getEntriesByName('beacon-effect').length,
@@ -163,7 +220,10 @@ test('the game can start muted and resume its music alongside gameplay effects',
 	await collapseEditorPanel(page);
 	const host = gameHost(page);
 	await expectTitle(host);
+	await page.keyboard.press('ArrowRight');
+	await expect.poll(audio).toEqual({ effects: 0, music: [0], stops: 0 });
 	await page.keyboard.press('m', { delay: 120 });
+	await expect.poll(audio).toEqual({ effects: 0, music: [0], stops: 1 });
 	await start(page);
 	await expect.poll(() => textOf(host, 'Sound')).toBe('Sound off');
 	await page.keyboard.down('ArrowRight');
@@ -172,30 +232,31 @@ test('the game can start muted and resume its music alongside gameplay effects',
 	} finally {
 		await page.keyboard.up('ArrowRight');
 	}
-	expect(await audio()).toEqual({ effects: 0, music: [], stops: 0 });
+	expect(await audio()).toEqual({ effects: 0, music: [0], stops: 1 });
 
 	await clickButton(page, host, 'Sound');
 	await expect.poll(() => textOf(host, 'Sound')).toBe('Sound on');
-	await expect.poll(audio).toEqual({ effects: 0, music: [0], stops: 0 });
+	await expect.poll(audio).toEqual({ effects: 0, music: [0, 0], stops: 1 });
 	// Up also reaches the game when the gallery editor has claimed Space.
 	await page.keyboard.down('ArrowUp');
 	try {
-		await expect.poll(audio).toEqual({ effects: 1, music: [0], stops: 0 });
+		await expect.poll(audio).toEqual({ effects: 1, music: [0, 0], stops: 1 });
 	} finally {
 		await page.keyboard.up('ArrowUp');
 	}
 	await clickButton(page, host, 'Sound');
-	await expect.poll(audio).toEqual({ effects: 1, music: [0], stops: 1 });
+	await expect.poll(audio).toEqual({ effects: 1, music: [0, 0], stops: 2 });
 	await clickButton(page, host, 'Sound');
-	await expect.poll(async () => (await audio()).music.at(1) ?? 0).toBeGreaterThan(0);
+	await expect.poll(async () => (await audio()).music.at(2) ?? 0).toBeGreaterThan(0);
 });
 
-test('both old links open Zuchons Quest with only the landscape and logo visible', async ({ page }) => {
+test('both old links show the grayscale cast and landscape with a color logo', async ({ page }) => {
 	for (const slug of ['beacon-run', 'zuchons-watch']) {
 		await page.goto(`/demos/${slug}?from=bookmark#play`);
 		await expect(page).toHaveURL(/\/demos\/zuchons-quest\?from=bookmark#play$/);
 		const host = gameHost(page);
 		await expectTitle(host);
+		await expectFittedTitle(host);
 		for (const name of ['Heading', 'Description', 'New game', 'Sound', 'Move controls', 'Touch controls']) {
 			expect(await textOf(host, name)).toBeUndefined();
 		}
@@ -697,8 +758,8 @@ async function finishFromCopperCoast(host: Locator) {
 		await expect.poll(() => textOf(host, 'Course')).toBe(course);
 		await interactive(host);
 		await expect.poll(() => host.evaluate(element => {
-			const stage = (element as ZylemGameElement).game!.getCurrentStage()!;
-			return Boolean(stage.getEntityByName('Zuchon') && stage.getEntityByName('coin-01'));
+			const stage = (element as ZylemGameElement).game!.getCurrentStage();
+			return Boolean(stage?.getEntityByName('Zuchon') && stage.getEntityByName('coin-01'));
 		})).toBe(true);
 		await reach(host, 'course-exit');
 	}
@@ -814,6 +875,7 @@ test('the native menu responds to touch in the mobile playfield', async ({ brows
 		await page.goto('/demos/zuchons-quest');
 		const host = gameHost(page);
 		await expectTitle(host);
+		await expectFittedTitle(host);
 		const button = await entityCenter(host, 'New game');
 		await page.touchscreen.tap(button.x, button.y);
 		await expect.poll(() => textOf(host, 'Heading')).toBe('Choose your Zuchon');
@@ -1017,7 +1079,25 @@ test('the harbor gate can retry after Copper Coast fails to load', async ({ page
 	expect(await textOf(host, 'Coins')).toBe(`1/${totalCoins}`);
 });
 
-test('character select keeps the runner across courses and both winners appear on the title through reload', async ({ page }) => {
+test('the sixth distinct winner restores the title landscape', async ({ page }) => {
+	test.setTimeout(90_000);
+	const winners = characters.filter(c => c.id !== 'captain').map(c => c.id);
+	await page.addInitScript(ids => {
+		for (const id of ids) sessionStorage.setItem('zuchons-quest:won:' + id, '1');
+	}, winners);
+	await page.goto('/demos/zuchons-quest');
+	const host = gameHost(page);
+	await expectTitle(host, winners);
+	await start(page, 'captain');
+	await reach(host, 'harbor-gate');
+	await expect.poll(() => textOf(host, 'Course')).toBe('2 / Copper Coast');
+	await finishFromCopperCoast(host);
+	await expect.poll(() => textOf(host, 'Heading')).toBe('You Win');
+	await clickButton(page, host, 'Back to title');
+	await expectTitle(host, [...winners, 'captain']);
+});
+
+test('character select keeps the runner across courses and both winners stay in color through reload', async ({ page }) => {
 	test.setTimeout(150_000);
 	await page.goto('/demos/zuchons-quest');
 	await collapseEditorPanel(page);

@@ -28,17 +28,17 @@ importers:
         specifier: ^0.1.1
         version: 0.1.1
       '@zylem/behaviors':
-        specifier: ^0.9.8
-        version: 0.9.8(three@0.187.0)
+        specifier: ^0.9.9
+        version: 0.9.9(three@0.187.0)
       '@zylem/bridge':
         specifier: ^0.10.4
         version: 0.10.4
       '@zylem/editor':
         specifier: 0.10.5
-        version: 0.10.5(@zylem/game-lib@0.12.8(@types/three@0.187.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.187.0)(valtio@2.3.2))
+        version: 0.10.5(@zylem/game-lib@0.12.9(@types/three@0.187.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.187.0)(valtio@2.3.2))
       '@zylem/game-lib':
-        specifier: ^0.12.8
-        version: 0.12.8(@types/three@0.187.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.187.0)(valtio@2.3.2)
+        specifier: ^0.12.9
+        version: 0.12.9(@types/three@0.187.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.187.0)(valtio@2.3.2)
       '@zylem/shaders':
         specifier: ^0.8.11
         version: 0.8.11(three@0.187.0)
@@ -187,8 +187,8 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
-  '@babel/runtime@7.29.19':
-    resolution: {integrity: sha512-+JezpAGYSxs8/Yd+4fNxF/LkLzqd/YXn6RGpTsU4peX1EhXkUUYJ/A4fgEDh74BRCaznV/1jaN7ovUS+xN/Hbg==}
+  '@babel/runtime@7.29.20':
+    resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
     engines: {node: '>=6.9.0'}
 
   '@babel/runtime@7.29.7':
@@ -1437,8 +1437,8 @@ packages:
   '@zylem/assets@0.1.1':
     resolution: {integrity: sha512-ALiD4ritqUpH+RQzqPG0YdwTYyWz6/gUXxdQ5XDMqSiOmvKIsU7bVhDh7svRnOaIWtBxV3SrcyLp6uMQwcaEqA==}
 
-  '@zylem/behaviors@0.9.8':
-    resolution: {integrity: sha512-IkFDGYk1Tb5j4ABJDWa/SN4f2QTbAGk2RPTKrFQ1PS8+47TkgzzVEfYslH0mY5b2B5W9rPy/9zfce1gNppWCHQ==}
+  '@zylem/behaviors@0.9.9':
+    resolution: {integrity: sha512-R+j/pz0orcClWU40SQOcSa9q4kP+mT2WBcwqxsW2UD7F/FAnYUWv46kbMzQpz6m22iWf+F3RaDycjNwEAHIGoQ==}
     engines: {node: '>=22.12.0', pnpm: '>=10.32.1'}
     peerDependencies:
       three: 0.187.0
@@ -1452,8 +1452,8 @@ packages:
     peerDependencies:
       '@zylem/game-lib': ^0.12.8
 
-  '@zylem/game-lib@0.12.8':
-    resolution: {integrity: sha512-SsEMmD36kSUstNYvGN5BmUWeBmMkOSiNLIjsMZje4+ydGgTdtxhIHsVgXeWYAxLOztsg7W+1JFNlSxuvUmKKPw==}
+  '@zylem/game-lib@0.12.9':
+    resolution: {integrity: sha512-5Ir1CLvWR4vnb4p6ChYu/uMfYL+ZAsCBpPypXganOgrKJ9GQFFdKc8dr7r0VpXhZB4VzPhqo/FiKQXlKNRh3RA==}
     peerDependencies:
       howler: ^2.2.4
       nanoid: ^5.1.5
@@ -2028,8 +2028,8 @@ packages:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
 
-  tone@15.5.80:
-    resolution: {integrity: sha512-t+NtupZoCKeLIhnZ1boqwu0ZiergqW+EZ+jwplwFi1U8OyI7kJJmRimgE+IZ00//FJ2KkhRAGYPQaNqzIvUWGQ==}
+  tone@15.5.82:
+    resolution: {integrity: sha512-OTpChqbugZHPb6KFygTpOj3F1JL4HOHeGcF858P9aU0hT/wYNkSbyrFiNDD1S1tJx6b+oTPd4IpEPHExWzoX9g==}
 
   tsl-textures@3.0.5:
     resolution: {integrity: sha512-bxuQ31fZDjO4KZIb5X7Pf1Ajhsl15lxu+xNGQ+7JPHBmv0KvQ+V5NnWSxOdp798K7M723qiNaFmHJddUaSXFcw==}
@@ -2347,7 +2347,7 @@ snapshots:
       '@babel/core': 7.29.7
       '@babel/helper-plugin-utils': 7.29.7
 
-  '@babel/runtime@7.29.19': {}
+  '@babel/runtime@7.29.20': {}
 
   '@babel/runtime@7.29.7': {}
 
@@ -3262,7 +3262,7 @@ snapshots:
 
   '@zylem/assets@0.1.1': {}
 
-  '@zylem/behaviors@0.9.8(three@0.187.0)':
+  '@zylem/behaviors@0.9.9(three@0.187.0)':
     dependencies:
       '@dgreenheck/three-pinata': 2.0.1(three@0.187.0)
       '@zylem/runtime': 0.9.4
@@ -3276,12 +3276,12 @@ snapshots:
 
   '@zylem/bridge@0.10.4': {}
 
-  '@zylem/editor@0.10.5(@zylem/game-lib@0.12.8(@types/three@0.187.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.187.0)(valtio@2.3.2))':
+  '@zylem/editor@0.10.5(@zylem/game-lib@0.12.9(@types/three@0.187.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.187.0)(valtio@2.3.2))':
     dependencies:
       '@kobalte/core': 0.13.15(solid-js@1.9.14)
       '@solidjs/router': 0.14.10(solid-js@1.9.14)
       '@zylem/bridge': 0.10.4
-      '@zylem/game-lib': 0.12.8(@types/three@0.187.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.187.0)(valtio@2.3.2)
+      '@zylem/game-lib': 0.12.9(@types/three@0.187.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.187.0)(valtio@2.3.2)
       '@zylem/ui': 0.9.14(patch_hash=d0681c3a914abbb769fc65ed0ddb8b3bac65faa4cd37aa6305da3c67d45f9985)(solid-js@1.9.14)
       lucide-solid: 1.91.0(solid-js@1.9.14)
       solid-js: 1.9.14
@@ -3291,7 +3291,7 @@ snapshots:
       - babel-plugin-macros
       - react
 
-  '@zylem/game-lib@0.12.8(@types/three@0.187.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.187.0)(valtio@2.3.2)':
+  '@zylem/game-lib@0.12.9(@types/three@0.187.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.187.0)(valtio@2.3.2)':
     dependencies:
       '@dgreenheck/three-pinata': 2.0.1(three@0.187.0)
       '@pmndrs/sky': 0.6.0(three@0.187.0)
@@ -3299,7 +3299,7 @@ snapshots:
       '@sinclair/typebox': 0.34.52
       '@types/howler': 2.2.13
       '@webgpu/types': 0.1.74
-      '@zylem/behaviors': 0.9.8(three@0.187.0)
+      '@zylem/behaviors': 0.9.9(three@0.187.0)
       '@zylem/bridge': 0.10.4
       comlink: 4.4.2
       howler: 2.2.4
@@ -3309,7 +3309,7 @@ snapshots:
       recast-navigation: 0.44.0
       stats.js: 0.17.0
       three: 0.187.0
-      tone: 15.5.80
+      tone: 15.5.82
       typescript-fsm: 1.6.0
       valtio: 2.3.2
     optionalDependencies:
@@ -3347,7 +3347,7 @@ snapshots:
 
   automation-events@7.1.19:
     dependencies:
-      '@babel/runtime': 7.29.19
+      '@babel/runtime': 7.29.20
       tslib: 2.9.1
 
   babel-plugin-jsx-dom-expressions@0.40.7(@babel/core@7.29.7):
@@ -3901,7 +3901,7 @@ snapshots:
 
   standardized-audio-context@25.3.77:
     dependencies:
-      '@babel/runtime': 7.29.19
+      '@babel/runtime': 7.29.20
       automation-events: 7.1.19
       tslib: 2.9.1
 
@@ -3918,7 +3918,7 @@ snapshots:
       fdir: 6.5.0(picomatch@4.0.5)
       picomatch: 4.0.5
 
-  tone@15.5.80:
+  tone@15.5.82:
     dependencies:
       standardized-audio-context: 25.3.77
       tslib: 2.9.1

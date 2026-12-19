@@ -278,7 +278,7 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 				if (entity instanceof ZylemZone && placement?.typeId === 'zone')
 					bindZone(entity, placement.props.action, active);
 			}, { replayExisting: true });
-			sound.course(true);
+			sound.setMusic(getCharacter(getGlobal<string>('character')).music);
 			await stage.whenLevelReady();
 		} catch (error) {
 			if (stage.wrappedStage !== me || (error instanceof DOMException && error.name === 'AbortError')) return;

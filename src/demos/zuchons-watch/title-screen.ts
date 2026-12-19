@@ -1,27 +1,68 @@
 import { createCamera, Perspectives } from '@zylem/game-lib/core';
 import { createRect, createSprite } from '@zylem/game-lib/entity';
+import { Sprite } from 'three';
 import { art, preloadImages } from './art';
-import type { CharacterId } from './characters';
+import { characters, type CharacterId } from './characters';
 import { notice } from './interface';
 import type { Stage } from './level';
 import { gameTitle } from './names';
+import { hud } from './title.hud';
 
-// Bounds in zuchons-quest-layers.psd, back to front, measured from the top left.
-const width = 1448;
-const height = 1086;
-const layers: Record<CharacterId | 'background' | 'logo', [number, number, number, number]> = {
-	background: [0, 0, width, height],
-	'green-astronaut': [0, 100, 265, 315],
-	'purple-astronaut': [115, 250, 360, 270],
-	princess: [18, 558, 437, 503],
-	pachuca: [1050, 160, 380, 440],
-	'zoot-suit-rival': [990, 570, 410, 500],
-	captain: [307, 160, 700, 898],
-	logo: [466, 8, 516, 172],
-};
-const ids = Object.keys(layers) as Array<keyof typeof layers>;
-const image = (id: keyof typeof layers) => art(`quest-${id}.png`);
+// The layout uses the original drawing's top-left coordinates.
+const { width, height, layers } = hud;
+type Layer = typeof layers[number];
+type Motion = { type: 'none' | 'float' | 'sway' | 'pulse'; duration: number; amount: number };
+const image = (layer: Layer) => layer.image.startsWith('/') ? layer.image : art(layer.image);
 const winKey = (id: CharacterId) => `zuchons-quest:won:${id}`;
+
+// Keep the original image available for the next visit after a win.
+const grayscale = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
+function grayscaleImage(image: HTMLImageElement) {
+	const cached = grayscale.get(image);
+	if (cached) return cached;
+	const canvas = document.createElement('canvas');
+	canvas.width = image.naturalWidth;
+	canvas.height = image.naturalHeight;
+	const ctx = canvas.getContext('2d')!;
+	ctx.drawImage(image, 0, 0);
+	const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+	const { data } = pixels;
+	for (let i = 0; i < data.length; i += 4) {
+		const gray = 0.2126 * data[i]! + 0.7152 * data[i + 1]! + 0.0722 * data[i + 2]!;
+		data[i] = data[i + 1] = data[i + 2] = gray;
+	}
+	ctx.putImageData(pixels, 0, 0);
+	grayscale.set(image, canvas);
+	return canvas;
+}
+
+// A small, dim copy fills only the space outside the fitted illustration.
+function backdrop(image: HTMLImageElement | HTMLCanvasElement) {
+	const canvas = document.createElement('canvas');
+	canvas.width = 64;
+	canvas.height = 48;
+	const ctx = canvas.getContext('2d')!;
+	ctx.fillStyle = '#000';
+	ctx.fillRect(0, 0, 64, 48);
+	ctx.globalAlpha = 0.5;
+	ctx.filter = 'blur(3px)';
+	ctx.drawImage(image, -4, -3, 72, 54);
+	return canvas;
+}
+
+function styleImage(layer: Sprite, gray: boolean, behind = false) {
+	// TextureLoader may finish after setup. Swap the image before its first draw.
+	const beforeRender = layer.onBeforeRender;
+	layer.onBeforeRender = function (...args) {
+		beforeRender.apply(this, args);
+		const map = layer.material.map;
+		if (!map || !(map.image instanceof HTMLImageElement)) return;
+		const source = gray ? grayscaleImage(map.image) : map.image;
+		map.image = behind ? backdrop(source) : source;
+		map.needsUpdate = true;
+		layer.onBeforeRender = beforeRender;
+	};
+}
 
 export function createTitleScreen() {
 	const camera = createCamera({
@@ -29,8 +70,8 @@ export function createTitleScreen() {
 	});
 	const winners = new Set<CharacterId>();
 	try {
-		for (const id of ids) {
-			if (id !== 'background' && id !== 'logo' && sessionStorage.getItem(winKey(id)) === '1') winners.add(id);
+		for (const { id } of characters) {
+			if (sessionStorage.getItem(winKey(id)) === '1') winners.add(id);
 		}
 	} catch { /* Sandboxed previews can still keep wins in memory. */ }
 
@@ -41,24 +82,63 @@ export function createTitleScreen() {
 		} catch { /* Storage can be disabled or full. */ }
 	}
 
-	const visible = (id: keyof typeof layers) => id === 'background' || id === 'logo' || winners.has(id);
+	function inColor(id: Layer['id']) {
+		if (id === 'logo') return true;
+		if (id === 'background') return characters.every(character => winners.has(character.id));
+		return winners.has(id);
+	}
+
+	// The camera first reports the host window. Its resolution can change
+	// after setup when the mobile playfield or Creator preview takes over.
+	function relativeWidth() {
+		const { x, y } = camera.cameraRef.screenResolution;
+		return x > 0 && y > 0 ? (x * height) / (y * width) : 1;
+	}
 
 	function setup(stage: Stage, start: () => void) {
-		ids.forEach((id, z) => stage.add(() => {
-			const [left, top, w, h] = layers[id];
+		const background = layers.find(layer => layer.id === 'background')!;
+		stage.add(() => {
+			const sprite = createSprite({
+				name: 'Title margins', images: [{ name: 'Margins', file: image(background) }],
+				size: [width, height, 1], position: [0, 0, -1],
+			});
+			const cover = () => sprite.group?.scale.setScalar(Math.max(1, relativeWidth()));
+			sprite.onSetup(() => {
+				cover();
+				const layer = sprite.group?.children[0];
+				if (layer instanceof Sprite) styleImage(layer, !inColor('background'), true);
+			});
+			return sprite.onUpdate(cover);
+		});
+		layers.forEach((entry, z) => stage.add(() => {
+			const { id, width: w, height: h } = entry;
 			const name = id === 'logo' ? gameTitle : 'Title ' + id;
 			const sprite = createSprite({
-				name, visible: visible(id), images: [{ name, file: image(id) }],
-				size: [w, h, 1],
-				position: [left + w / 2 - width / 2, height / 2 - top - h / 2, z],
+				name, images: [{ name, file: image(entry) }], size: [w, h, 1],
 			});
-			if (id !== 'background') return sprite;
-			return sprite.onSetup(() => {
-				// Fill widescreen from the top, keeping the moon and the foreground proportions intact.
-				const { x, y } = camera.cameraRef.screenResolution;
-				const scale = Math.max(1, (x / y) * height / width);
-				sprite.group?.scale.setScalar(scale);
-				sprite.setPosition(0, (1 - scale) * height / 2, z);
+			const motion: Motion = entry.animation;
+			let fit = 1;
+			let elapsed = 0;
+			function place(offset: number) {
+				const left = entry.x + (motion.type === 'sway' ? offset : 0);
+				const top = entry.y - (motion.type === 'float' ? offset : 0);
+				const scale = motion.type === 'pulse' ? 1 + offset / 100 : 1;
+				sprite.group?.scale.setScalar(fit * scale);
+				sprite.setPosition(fit * (left + (w - width) / 2), fit * ((height - h) / 2 - top), z);
+			}
+			sprite.onSetup(() => {
+				const layer = sprite.group?.children[0];
+				if (layer instanceof Sprite && entry.grayscale && !inColor(id)) styleImage(layer, true);
+				fit = 1;
+				elapsed = 0;
+				place(0);
+			});
+			return sprite.onUpdate(({ delta }) => {
+				const scale = Math.min(1, relativeWidth());
+				if (motion.type === 'none' && fit === scale) return;
+				fit = scale;
+				elapsed += delta;
+				place(Math.sin(elapsed * 2 * Math.PI / motion.duration) * motion.amount);
 			});
 		}));
 		stage.add(() => createRect({
@@ -68,5 +148,5 @@ export function createTitleScreen() {
 		stage.add(() => notice('bottom-center', 0, -15));
 	}
 
-	return { camera, setup, recordWin, preload: () => preloadImages(ids.filter(visible).map(image)) };
+	return { camera, setup, recordWin, preload: () => preloadImages(layers.map(image)) };
 }
