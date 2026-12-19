@@ -93,7 +93,7 @@ export default function createDemo() {
 	});
 
 	const camera = createCamera({
-		position: { x: 0, y: 0, z: 0 },
+		position: { x: 0, y: 0, z: 10 },
 		perspective: 'fixed-2d',
 		zoom: 12,
 	});
