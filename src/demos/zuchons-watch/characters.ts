@@ -1,5 +1,3 @@
-import type { SpriteAnimation } from '@zylem/game-lib/entity';
-
 export type CharacterId =
 	| 'captain'
 	| 'zoot-suit-rival'
@@ -143,20 +141,66 @@ export function getCharacter(id?: string): CharacterDefinition {
 	return characters.find(character => character.id === id) ?? characters[0]!;
 }
 
+// Rows and frame durations (milliseconds) from the 64 px Zuchon v4 sheets.
+export const clips = {
+	idle: { durations: [330, 220, 260, 250, 100, 280], loop: true },
+	run: { durations: [90, 80, 80, 90, 80, 80], loop: true },
+	jump: { durations: [100, 90, 100, 140, 110, 110], loop: false },
+	duck: { durations: [50, 50, 70, 290, 60, 60], loop: false, holdFrame: 3 },
+	hit: { durations: [60, 60, 90, 90, 70, 80], loop: false },
+	pickup: { durations: [70, 80, 110, 80, 80, 100], loop: false, grabFrame: 2 },
+	carry: { durations: [120, 110, 110, 120, 110, 110], loop: true },
+	throw: { durations: [80, 100, 60, 70, 90, 100], loop: false, releaseFrame: 3 },
+	ghost: { durations: [160, 160, 200, 160, 110, 170], loop: true },
+} as const;
+export type Clip = keyof typeof clips;
+
+export const zuchonAnimations = Object.entries(clips).map(([name, clip]) => ({
+	name,
+	frames: clip.durations.map((_, i) => `${name}-${i + 1}`),
+	speed: clip.durations.map(ms => ms / 1000),
+	loop: clip.loop,
+}));
+export const zuchonFrames = zuchonAnimations.flatMap(clip => clip.frames);
 export const zuchonSheetSpec = {
-	columns: 6,
-	rows: 3,
+	columns: clips.idle.durations.length,
+	rows: zuchonAnimations.length,
 	frameSize: 64,
 	paintedHeight: 54,
+	pivot: { x: 32, y: 60 },
+	boxSize: 24,
 } as const;
 
-const idleFrames = ['idle-1', 'idle-2', 'idle-3', 'idle-4', 'idle-5', 'idle-6'];
-const runFrames = ['run-1', 'run-2', 'run-3', 'run-4', 'run-5', 'run-6'];
-const jumpFrames = ['jump-1', 'jump-2', 'jump-3', 'jump-4', 'jump-5', 'jump-6'];
-export const zuchonFrames = [...idleFrames, ...runFrames, ...jumpFrames];
-
-export const zuchonAnimations: SpriteAnimation[] = [
-	{ name: 'idle', frames: idleFrames, speed: [0.33, 0.22, 0.26, 0.25, 0.10, 0.28], loop: true },
-	{ name: 'run', frames: runFrames, speed: [0.09, 0.08, 0.08, 0.09, 0.08, 0.08], loop: true },
-	{ name: 'jump', frames: jumpFrames, speed: [0.10, 0.09, 0.10, 0.14, 0.11, 0.11], loop: false },
-];
+// Crate centers relative to the top left of each right-facing cell.
+export const boxAnchors = {
+	'captain': {
+		pickup: [[58, 48], [58, 48], [58, 48], [54, 44], [55, 40], [55, 37]],
+		carry: [[54, 38], [54, 39], [54, 36], [54, 38], [54, 39], [54, 36]],
+		throw: [[50, 41], [47, 38], [60, 37], [65, 34], null, null],
+	},
+	'zoot-suit-rival': {
+		pickup: [[58, 48], [58, 48], [58, 48], [54, 44], [55, 39], [56, 37]],
+		carry: [[55, 38], [55, 39], [55, 36], [55, 38], [55, 39], [55, 36]],
+		throw: [[49, 41], [47, 39], [60, 37], [65, 34], null, null],
+	},
+	'green-astronaut': {
+		pickup: [[58, 48], [58, 48], [58, 48], [56, 44], [55, 40], [56, 37]],
+		carry: [[55, 38], [55, 39], [55, 36], [55, 38], [55, 39], [55, 36]],
+		throw: [[51, 41], [48, 38], [61, 36], [65, 33], null, null],
+	},
+	'princess': {
+		pickup: [[58, 48], [58, 48], [58, 48], [53, 44], [54, 39], [55, 37]],
+		carry: [[55, 38], [55, 39], [55, 36], [55, 38], [55, 39], [55, 36]],
+		throw: [[52, 42], [49, 36], [60, 37], [65, 33], null, null],
+	},
+	'pachuca': {
+		pickup: [[58, 48], [58, 48], [58, 48], [54, 43], [55, 38], [54, 35]],
+		carry: [[56, 36], [56, 37], [56, 34], [56, 36], [56, 37], [56, 34]],
+		throw: [[49, 41], [50, 36], [60, 35], [65, 31], null, null],
+	},
+	'purple-astronaut': {
+		pickup: [[58, 48], [58, 48], [58, 48], [55, 44], [55, 40], [55, 38]],
+		carry: [[55, 38], [55, 39], [55, 36], [55, 38], [55, 39], [55, 36]],
+		throw: [[52, 42], [49, 36], [60, 36], [65, 33], null, null],
+	},
+} as const;

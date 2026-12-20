@@ -104,7 +104,7 @@ export function setupCharacterSelectStage(stage: Stage, onStart: () => void) {
 
 	stage.add(() => label('Start', 'Start  ↵', 'bottom-center', 0, -46, 19, gold, ink, 10)
 		.hoverArea({ onClick: onStart }));
-	stage.add(() => label('Select controls', 'Select  ← → ↑ ↓ / WASD     Start  ↵', 'bottom-center', 0, -10, 12, ink, cream, 4));
+	stage.add(() => label('Select controls', 'Select  Arrows or WASD    Start  ↵    Duck  ↓ / S    Box  X', 'bottom-center', 0, -10, 12, ink, cream, 4));
 
 	let lastX = 0;
 	let lastY = 0;

@@ -6,6 +6,8 @@ Creator 0.8.1 includes the stage level import endpoint. Run `pnpm install --froz
 
 ## Stage order
 
+Every stage shares the cursor defined by `questCursor` in `src/art.ts`. Its two glove poses and eight loading frames come from `quest-cursor.png` in the Asset Library.
+
 The Workbench lists 14 stages. **Stage 1** is the title and **Stage 2** is Character Select. Start a run with three lives. Coins, remaining lives and the selected Zuchon carry across all ten courses.
 
 | Stage | Area | Course | Coins | Exit |
@@ -37,9 +39,17 @@ Choose **Float vertically**, **Sway horizontally** or **Pulse**. Set the cycle i
 
 ## Using boxes and barrels
 
-Land on a box and press **X** or tap **Box** to pick it up. Press again to throw it in the direction you face. All six Zuchons can jump while carrying a box, walk at 65% speed and resume sprinting after throwing. Only Captain and Green Astronaut can push barrels.
+Stand beside or on a resting box and press **X** or tap **Box** to pick it up. Press again to throw it in the direction you face. All six Zuchons can jump while carrying a box, walk at 65% speed and resume sprinting after throwing. Only Captain and Green Astronaut can push barrels.
 
-A thrown box defeats the first enemy it hits. A missed throw leaves a reusable box if it lands on solid ground or on top of a plank. Boxes pass through planks from below or from the side. While carrying a box, the Zuchon's feet determine where you land.
+Hold **↓** or **S** on the ground to duck under a passing seagull. On touchscreens, pull the stick down. Release to stand up. A low-flying gull can still hit you. Taking damage drops the box and plays the hit animation before respawning. Losing the final life reveals the ghost as the screen closes.
+
+Each course has one **life urn**. Stomp it or throw a box at it. Touch the green flame to gain one life, even if you already have three. The shards stay behind. Move the **Life urn** in Level Builder or add another with a unique name. Its center sits 0.375 units above the floor.
+
+Running on the ground leaves a short dust trail. A box that hits an enemy or an intact urn bursts into wood chips and smoke. A missed throw leaves the box available to use again.
+
+Each Zuchon uses nine rows of six 64 × 64 frames. `src/characters.ts` defines the timings and crate grips. `src/runner.ts` attaches the separate 24 × 24 `zuchon-box.png` at 150 ms into pickup and releases it 240 ms into the throw. The original crate tile remains in `quest-props.png` for the level editor.
+
+A thrown box defeats the first enemy it hits. Boxes pass through planks from below or from the side. While carrying a box, the Zuchon's feet determine where you land.
 
 The Cove has crabs, seagulls and coyotes. A nearby coyote's howl stuns you for 0.75 seconds. Zoot Suit Rival and Pachuca have `immuneToHowl` in `src/characters.ts` and can keep moving. Touching a coyote costs any character a life. Leave its range before it can howl again.
 

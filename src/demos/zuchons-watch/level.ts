@@ -3,15 +3,18 @@ import { destroy, ZylemSprite, ZylemZone } from '@zylem/game-lib/entity';
 import { getGlobal, setGlobal } from '@zylem/game-lib/globals';
 import { defaultTouchControls } from '@zylem/game-lib/input-ui';
 import {
-	BARREL_TYPE, BLOCK_TYPE, BOX_TYPE, CRAB_TYPE, RUNNER_TYPE, SPIKES_TYPE,
-	barrelBounds, controlRunner, isEnemy, patrol,
+	BARREL_TYPE, BLOCK_TYPE, BOX_TYPE, CRAB_TYPE, GULL_TYPE, RUNNER_TYPE, SPIKES_TYPE,
+	barrelBounds, isEnemy, patrol, watchGulls,
 } from './actors';
-import { actorSheet, art, coveSheet, preloadImages, propImage } from './art';
+import { actorSheet, art, boxSheet, coveSheet, preloadImages, propImage } from './art';
 import { getCharacter } from './characters';
 import type { Course } from './courses';
 import { COIN_TYPE } from './coins';
 import { addCourseHud } from './interface';
+import { controlRunner, hitSeconds } from './runner';
 import type { createSound } from './sound';
+import { createCourseEffects } from './effects';
+import { bindLifeUrn, URN_TYPE, urnSheet } from './power-ups';
 import { loadCourse, prefetchCourse } from './resources';
 
 const viewHeight = 10.5;
@@ -44,7 +47,7 @@ export function createTrail({ id, background }: Course) {
 		width = terrain.width * tiles.tileWidth / tiles.pixelsPerUnit;
 		const character = getCharacter(getGlobal<string>('character'));
 		await preloadImages([
-			...tiles.atlases.map(atlas => atlas.image), actorSheet.file, propImage,
+			...tiles.atlases.map(atlas => atlas.image), actorSheet.file, propImage, boxSheet.file, urnSheet.file,
 			...(map.entities.some(e => isEnemy(e.catalog?.typeId)) ? [coveSheet.file] : []),
 			art(character.sheet), art(character.icon),
 			backgroundImage, art('coin-icon.png'),
@@ -74,10 +77,12 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 	let prepared: Promise<LevelDocument> | undefined;
 	let respawn: Vec3;
 	let runner: ZylemSprite | undefined;
+	let effects: ReturnType<typeof createCourseEffects>;
 	let runnerControl: ReturnType<typeof controlRunner> | undefined;
 	const blocks = new Set<ZylemSprite>();
 	const barrels = new Set<ZylemSprite>();
 	const boxes = new Set<ZylemSprite>();
+	const urns = new Map<string, ReturnType<typeof bindLifeUrn>>();
 	const thrown = new Set<ZylemSprite>();
 	let leaving = false;
 	let hurtTime = 0;
@@ -86,6 +91,14 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 	let bounceGrace = 0;
 	let noticeTime = 0;
 	let elapsed = 0;
+
+	function breakBox(box: ZylemSprite) {
+		thrown.delete(box);
+		const pos = box.getPosition()!;
+		effects.breakBox(pos);
+		destroy(box);
+		sound.play('start');
+	}
 
 	function prepare() {
 		prepared ??= trail.load().then(map => {
@@ -99,6 +112,7 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 	}
 
 	async function exit(cleared: boolean) {
+		runnerControl?.drop();
 		const visitor = runner;
 		leaving = true;
 		if (visitor?.group) visitor.group.visible = true;
@@ -121,20 +135,21 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 		if (leaving || hurtTime > 0 || graceTime > 0) return;
 		const lives = Math.max(0, (getGlobal<number>('lives') ?? 0) - 1);
 		setGlobal('lives', lives);
-		if (lives === 0) {
-			void exit(false);
-		} else {
-			hurtTime = 0.4;
-			sound.play('hurt');
-			notify('Life lost', 1.25);
-		}
+		hurtTime = hitSeconds;
+		runnerControl?.hit();
+		sound.play('hurt');
+		if (lives > 0) notify('Life lost', 1.25);
 	}
 
 	function bindRunner(player: ZylemSprite, start: Vec3) {
 		runner = player;
 		respawn = start;
-		runnerControl = controlRunner(player, boxes, thrown,
-			() => !leaving && hurtTime === 0 && stunTime === 0, () => sound.play('jump'));
+		runnerControl = controlRunner(player, {
+			playerSlot: 'p1', characterId: getCharacter(getGlobal<string>('character')).id, boxes, thrown,
+			canMove: () => !leaving && hurtTime === 0 && stunTime === 0,
+			onJump: () => sound.play('jump'),
+			keyHint: 'X',
+		});
 		trail.camera.addTarget(player);
 		player.onDestroy(() => {
 			trail.camera.removeTarget(player);
@@ -143,6 +158,7 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 				runnerControl = undefined;
 			}
 		});
+		watchGulls(player, runnerControl.isDucking, hurt);
 		player.onCollision(({ other }) => {
 			if (leaving || hurtTime > 0 || other.markedForRemoval) return;
 			if (other.collisionType === COIN_TYPE) {
@@ -151,7 +167,7 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 				sound.play('coin');
 			} else if (other.collisionType === SPIKES_TYPE) {
 				hurt();
-			} else if (isEnemy(other.collisionType)) {
+			} else if (other.collisionType !== GULL_TYPE && isEnemy(other.collisionType)) {
 				if (bounceGrace > 0) return;
 				const control = runnerControl;
 				const character = getCharacter(getGlobal<string>('character'));
@@ -217,8 +233,17 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 		},
 	}));
 	addCourseHud(stage, number + ' / ' + name, () => times[number - 1]!,
-		() => runnerControl?.boxAction() ?? '');
+		() => {
+			const box = runnerControl?.boxAction();
+			if (box || !runner || hurtTime || leaving) return box ?? '';
+			for (const urn of urns.values()) {
+				const hint = urn.hint(runner);
+				if (hint) return hint;
+			}
+			return '';
+		});
 	stage.onSetup(async ({ me }) => {
+		effects = createCourseEffects(stage);
 		elapsed = times[number - 1] = 0;
 		leaving = false;
 		hurtTime = graceTime = bounceGrace = noticeTime = stunTime = 0;
@@ -226,6 +251,7 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 		barrels.clear();
 		boxes.clear();
 		thrown.clear();
+		urns.clear();
 		setGlobal('level', number);
 		setGlobal('notice', '');
 		try {
@@ -249,17 +275,23 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 						});
 					return;
 				}
+				if (entity instanceof ZylemSprite && placement?.catalog?.typeId === URN_TYPE) {
+					urns.set(entity.name, bindLifeUrn(entity));
+					entity.onDestroy(() => urns.delete(entity.name));
+					return;
+				}
 				if (entity instanceof ZylemSprite && placement?.catalog?.typeId === BOX_TYPE) {
 					boxes.add(entity);
 					entity.onDestroy(() => { boxes.delete(entity); thrown.delete(entity); });
 					entity.onCollision(({ other }) => {
 						if (!thrown.has(entity) || other.markedForRemoval) return;
-						if (isEnemy(other.collisionType)) {
-							thrown.delete(entity);
+						const urn = urns.get(other.name);
+						if (urn) {
+							if (!urn.smash()) return;
+						} else if (isEnemy(other.collisionType)) {
 							destroy(other);
-							destroy(entity);
-							sound.play('start');
-						}
+						} else return;
+						breakBox(entity);
 					}, { phase: 'enter' });
 					return;
 				}
@@ -305,6 +337,10 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 		if (hurtTime > 0) {
 			hurtTime = Math.max(0, hurtTime - delta);
 			if (hurtTime === 0) {
+				if (getGlobal<number>('lives') === 0) {
+					void exit(false);
+					return;
+				}
 				runner.resetVelocity();
 				runner.setPosition(respawn.x, respawn.y, respawn.z);
 				graceTime = 0.8;
@@ -317,6 +353,20 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 				const character = getCharacter(getGlobal<string>('character'));
 				const moveX = runnerControl.getMoveX();
 				const vy = runnerControl.movement.getVerticalVelocity();
+				if (runnerControl.isRunning() && runnerControl.movement.isGrounded() && Math.abs(runner.getVelocity()?.x ?? 0) > 1)
+					effects.run(runner, delta);
+				for (const urn of urns.values()) {
+					if (vy < -1 && urn.stomp(runner)) {
+						runnerControl.movement.bounce(6);
+						sound.play('start');
+					}
+					if (urn.touchesFlame(runner)) {
+						urn.collect();
+						setGlobal('lives', (getGlobal<number>('lives') ?? 0) + 1);
+						sound.play('checkpoint');
+						notify('+1 life', 1.5);
+					}
+				}
 				if (character.abilities.canBreakBlocks) {
 					for (const block of blocks) {
 						if (block.markedForRemoval) continue;
@@ -369,6 +419,7 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 		barrels.clear();
 		boxes.clear();
 		thrown.clear();
+		urns.clear();
 		runner = undefined;
 		runnerControl = undefined;
 	});

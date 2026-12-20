@@ -12,9 +12,9 @@ const assets = new URL('../public/beacon-run/', import.meta.url);
 const files = new Map();
 const media = new Set([
 	'coast-cover.png', 'sprites.png', 'zuchon-icon.png', 'coin-icon.png', 'effects.wav',
-	'quest-background.png', 'quest-logo.png',
+	'quest-background.png', 'quest-logo.png', 'quest-cursor.png',
 	'beyond-the-lighthouse.flac', 'paws-on-deck.flac',
-	'quest-props.png', 'cove-enemies.png', 'howl.wav',
+	'quest-props.png', 'zuchon-box.png', 'life-urn.png', 'cove-enemies.png', 'howl.wav',
 	...courses.map(course => course.background),
 	'copper-coast-tiles.png', 'coast-tiles.png', 'city-tiles.png', 'garden-tiles.png', 'moon-tiles.png',
 	...characters.flatMap(({ id, sheet, icon, music }) => [sheet, icon, music, `quest-${id}.png`]),
@@ -33,7 +33,7 @@ async function api(path, method, body) {
 	return response.json();
 }
 
-for (const name of ['zuchons-watch', 'courses', 'level', 'interface', 'title-screen', 'character-select', 'characters', 'actors', 'art', 'coins', 'names', 'sound']) {
+for (const name of ['zuchons-watch', 'courses', 'level', 'interface', 'title-screen', 'character-select', 'characters', 'runner', 'effects', 'power-ups', 'actors', 'art', 'coins', 'names', 'sound']) {
 	files.set('src/' + (name === 'zuchons-watch' ? 'game' : name) + '.ts', await readFile(new URL(name + '.ts', source), 'utf8'));
 }
 files.set('README.md', await readFile(new URL('CREATOR.md', source), 'utf8'));

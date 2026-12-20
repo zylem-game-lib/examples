@@ -10,7 +10,7 @@
   "tilewidth": 32,
   "tileheight": 32,
   "nextlayerid": 5,
-  "nextobjectid": 18,
+  "nextobjectid": 19,
   "tilesets": [
     {
       "firstgid": 1,
@@ -125,7 +125,8 @@
         {"id":14,"name":"box-1","type":"Entity","x":128,"y":304,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-box"}]},
         {"id":15,"name":"box-2","type":"Entity","x":518.4,"y":304,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-box"}]},
         {"id":16,"name":"barrel-1","type":"Entity","x":329.6,"y":304.64,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-barrel"},{"name":"pushLeft","type":"float","value":0.85},{"name":"pushRight","type":"float","value":0.85}]},
-        {"id":17,"name":"spikes-1","type":"Entity","x":691.2,"y":310.4,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-spikes"}]}
+        {"id":17,"name":"spikes-1","type":"Entity","x":691.2,"y":310.4,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-spikes"}]},
+        {"id":18,"name":"life-urn-1","type":"Entity","x":180.0,"y":244.0,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-life-urn"}]}
       ]
     }
   ]

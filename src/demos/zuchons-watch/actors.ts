@@ -1,12 +1,13 @@
-import { Platformer2DBehavior, Platformer2DState, type Platformer2DEntity } from '@zylem/game-lib/behavior';
 import { registerEntityTypes, type EntityPlacementContext } from '@zylem/game-lib/catalog';
 import { createSprite, type ZylemSprite } from '@zylem/game-lib/entity';
 import { getGlobal } from '@zylem/game-lib/globals';
 import type { Sprite } from 'three';
-import { actorFrame, actorSheet, coveSheet, createCharacterSheet, propSheet } from './art';
-import { getCharacter, zuchonAnimations, zuchonSheetSpec } from './characters';
+import { actorFrame, actorSheet, boxSheet, coveSheet, createCharacterSheet, propSheet } from './art';
+import { getCharacter, zuchonAnimations } from './characters';
 import { COIN_TYPE } from './coins';
+import { createLifeUrn, URN_TYPE } from './power-ups';
 import { heroName } from './names';
+import { boxSize, runnerFrameSize } from './runner';
 
 const crab = ['crab-1', 'crab-2', 'crab-3', 'crab-4'];
 const coin = ['coin-1', 'coin-2', 'coin-3', 'coin-4'];
@@ -24,10 +25,6 @@ function frameSize(paintedPixels: number, worldHeight: number) {
 	return { x: actorFrame.width * scale, y: actorFrame.height * scale, z: 1 };
 }
 
-const runnerFrameSize = zuchonSheetSpec.frameSize * (1.28 / zuchonSheetSpec.paintedHeight);
-
-// The sprite renderer draws whole cells, including the transparent border.
-// Scale the artwork only. All collision sizes stay in world units.
 function paddedSize(width: number, height: number, scale: number) {
 	return { x: width * scale, y: height * scale, z: 1 };
 }
@@ -43,77 +40,6 @@ function createRunner({ position }: EntityPlacementContext) {
 		collision: { lockRotations: true, lockTranslations: [false, false, true] },
 		animations: zuchonAnimations,
 	});
-}
-
-export function controlRunner(player: ZylemSprite, boxes: Set<ZylemSprite>, thrown: Set<ZylemSprite>,
-	canMove: () => boolean, onJump: () => void) {
-	const { stats } = getCharacter(getGlobal<string>('character'));
-	const movement = player.use(Platformer2DBehavior, {
-		...stats,
-		useAttachedCollider: false, shape: { halfHeight: 0.34, radius: 0.28 },
-	});
-	let lastJumpCount = 0;
-	let lastAxis = 0;
-	let lastRunning = false;
-	let facing = 1;
-	let held: ZylemSprite | undefined;
-	player.onUpdate(({ me, inputs, delta }) => {
-		const intent = (me as Partial<Platformer2DEntity>).$platformer2D;
-		if (!intent) return;
-		const active = canMove();
-		const axis = active ? inputs.p1.axes.Horizontal.value : 0;
-		if (Math.abs(axis) > 0.1) facing = Math.sign(axis);
-		if (active && inputs.p1.buttons.X.pressed) {
-			if (held && movement.isCarrying()) {
-				if (movement.throwCarried(facing * 8, 2)) {
-					thrown.add(held);
-					held = undefined;
-				}
-			} else {
-				held = [...boxes].find(box => !box.markedForRemoval && movement.pickUp(box));
-				if (held) thrown.delete(held);
-			}
-		}
-		const carrying = movement.isCarrying();
-		const running = active && !carrying && inputs.p1.buttons.B.held > 0;
-		lastAxis = axis;
-		lastRunning = running;
-		intent.moveX = carrying ? axis * 0.65 : axis;
-		intent.run = running;
-		intent.jump = active && inputs.p1.buttons.A.held > 0;
-		if (Math.abs(axis) > 0.1) me.setFlipX(axis < 0);
-		const state = movement.getState();
-		const jumpCount = movement.getJumpCount();
-		const jumping = state === Platformer2DState.Jumping;
-		if (active && jumpCount > lastJumpCount) {
-			onJump();
-			if (jumpCount > 1) me.setSprite('jump-1');
-		}
-		lastJumpCount = jumpCount;
-		if (movement.isGrounded()) {
-			const animDelta = state === Platformer2DState.Running ? delta * 1.35 : delta;
-			me.setAnimation(Math.abs(axis) > 0.1 ? 'run' : 'idle', animDelta);
-		} else if (jumping) {
-			me.setAnimation('jump', delta);
-		} else {
-			me.setSprite('jump-5');
-		}
-	});
-	return {
-		movement,
-		boxAction() {
-			if (!canMove()) return '';
-			if (movement.isCarrying()) return 'X  Throw box';
-			if (movement.isGrounded()) {
-				for (const box of boxes) {
-					if (!box.markedForRemoval && movement.canPickUp(box)) return 'X  Lift box';
-				}
-			}
-			return '';
-		},
-		getMoveX: () => lastAxis,
-		isRunning: () => lastRunning,
-	};
 }
 
 export const RUNNER_TYPE = 'beacon-runner';
@@ -146,7 +72,7 @@ function createBarrel({ position, props }: EntityPlacementContext) {
 
 function createBox({ position }: EntityPlacementContext) {
 	return createSprite({
-		position, sheet: propSheet('box'), size: paddedSize(1, 1, propScale), collisionSize: [1, 1, 0.65],
+		position, sheet: boxSheet, size: [boxSize, boxSize, 1], collisionSize: [boxSize, boxSize, 0.65],
 		collisionType: BOX_TYPE,
 		collision: { lockRotations: true, lockTranslations: [false, false, true], ccdEnabled: true },
 	});
@@ -172,6 +98,18 @@ function createCoin({ position }: EntityPlacementContext) {
 }
 
 export const GULL_TYPE = 'beacon-seagull';
+const gullHeight = 0.62;
+
+// The low frames are about 30 px tall. Check overlap again when either actor moves.
+export function watchGulls(player: ZylemSprite, isDucking: () => boolean, hurt: () => void) {
+	player.onCollision(({ other }) => {
+		if (other.collisionType !== GULL_TYPE || other.markedForRemoval) return;
+		const feet = player.getPosition()!.y - 0.62;
+		const bottom = other.getPosition()!.y - gullHeight / 2;
+		if (!isDucking() || bottom < feet + runnerFrameSize * 30 / 64) hurt();
+	}, { phase: 'stay' });
+}
+
 export const COYOTE_TYPE = 'beacon-coyote';
 export const isEnemy = (type: unknown) => type === CRAB_TYPE || type === GULL_TYPE || type === COYOTE_TYPE;
 
@@ -189,7 +127,7 @@ function createCrab({ position }: EntityPlacementContext) {
 function createSeagull({ position }: EntityPlacementContext) {
 	return createSprite({
 		position, sheet: { ...coveSheet, frames: wings }, size: paddedSize(1.35, 1.35, enemyScale), collisionType: GULL_TYPE,
-		collisionSize: [1.1, 0.62, 0.6], collision: { static: true, sensor: true },
+		collisionSize: [1.1, gullHeight, 0.6], collision: { static: true, sensor: true },
 		animations: [animated('fly', [...wings, 'wing-3', 'wing-2'], 0.1)],
 	});
 }
@@ -258,6 +196,7 @@ export function registerCoastActors() {
 		{ id: CRAB_TYPE, label: 'Shore crab', defaultProps: { radius: 1.5, speed: 1.4 }, create: createCrab },
 		{ id: GULL_TYPE, label: 'Seagull', defaultProps: { radius: 2.1, speed: 2.2 }, create: createSeagull },
 		{ id: COYOTE_TYPE, label: 'Howling coyote', defaultProps: { radius: 0.8, speed: 1.3 }, create: createCoyote },
+		{ id: URN_TYPE, label: 'Life urn', create: createLifeUrn },
 		{ id: BOX_TYPE, label: 'Throwable box', create: createBox },
 		{ id: SPIKES_TYPE, label: 'Spikes', create: createSpikes },
 		{ id: BLOCK_TYPE, label: 'Breakable block', create: createBlock },

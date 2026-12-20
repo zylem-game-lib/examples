@@ -1,7 +1,7 @@
 import { createGame, createStage } from '@zylem/game-lib/core';
 import { getGlobal, setGlobal } from '@zylem/game-lib/globals';
 import { registerCoastActors } from './actors';
-import { art, characterImageUrls, preloadImages } from './art';
+import { art, characterImageUrls, preloadImages, questCursor } from './art';
 import { createCharacterSelectCamera, setupCharacterSelectStage } from './character-select';
 import { defaultCharacterId, type CharacterId } from './characters';
 import { addResultMenu, addSoundButton } from './interface';
@@ -58,6 +58,7 @@ export default function createDemo() {
 	}, title, characterSelect, ...courseStages, youWin, gameOver);
 
 	game.setInputConfiguration({
+		cursor: questCursor,
 		p1: {
 			includeDefaults: false,
 			key: {
@@ -87,7 +88,7 @@ export default function createDemo() {
 			cover: {
 				close: isCourse(current) ? 'iris' : 'dissolve',
 				open: isCourse(next) ? 'iris' : 'dissolve',
-				color: '#000000', focus: heroName, animation: 'idle', prepare,
+				color: '#000000', focus: heroName, animation: next === gameOver ? 'ghost' : 'idle', prepare,
 			},
 		} }).finally(restore);
 	}

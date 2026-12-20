@@ -10,7 +10,7 @@
   "tilewidth": 32,
   "tileheight": 32,
   "nextlayerid": 9,
-  "nextobjectid": 23,
+  "nextobjectid": 24,
   "tilesets": [
     {
       "firstgid": 1,
@@ -238,7 +238,8 @@
         {"id":19,"name":"seagull-1","type":"Entity","x":390.4,"y":214.4,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-seagull"},{"name":"radius","type":"float","value":2.1},{"name":"speed","type":"float","value":2.2}]},
         {"id":20,"name":"seagull-2","type":"Entity","x":800,"y":188.8,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-seagull"},{"name":"radius","type":"float","value":2.1},{"name":"speed","type":"float","value":2.2}]},
         {"id":21,"name":"shore-crab-1","type":"Entity","x":588.8,"y":309.76,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-crab"},{"name":"radius","type":"float","value":1.3},{"name":"speed","type":"float","value":1.1}]},
-        {"id":22,"name":"coyote-1","type":"Entity","x":995.2,"y":303.36,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-coyote"},{"name":"radius","type":"float","value":0.8},{"name":"speed","type":"float","value":1.3}]}
+        {"id":22,"name":"coyote-1","type":"Entity","x":995.2,"y":303.36,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-coyote"},{"name":"radius","type":"float","value":0.8},{"name":"speed","type":"float","value":1.3}]},
+        {"id":23,"name":"life-urn-1","type":"Entity","x":336.0,"y":308.0,"width":0,"height":0,"rotation":0,"visible":true,"point":true,"properties":[{"name":"entityType","type":"string","value":"beacon-life-urn"}]}
       ]
     }
   ]
