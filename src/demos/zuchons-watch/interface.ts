@@ -41,7 +41,7 @@ function formatTime(hundredths: number) {
 
 export function addResultMenu(stage: Stage, heading: 'You Win' | 'Game Over', start: () => void, times: number[]) {
 	stage.add(() => label('Heading', heading, 'center-left', 40, -73, 40, ink, gold, 10));
-	const description = heading === 'You Win' ? 'You reached the lunar station!' : 'You ran out of lives.';
+	const description = heading === 'You Win' ? 'You cleared Harbor Approach!' : 'You ran out of lives.';
 	stage.add(() => label('Description', description, 'center-left', 40, 5, 15));
 	stage.add(() => {
 		const result = label('Final coins', `${getGlobal('coins')} / ${getGlobal('coinTotal')} coins`, 'center-left', 40, 39, 16, ink, gold);
@@ -53,11 +53,11 @@ export function addResultMenu(stage: Stage, heading: 'You Win' | 'Game Over', st
 	if (heading === 'You Win') {
 		stage.add(() => createRect({
 			name: 'Course times', screenAnchor: 'center-right', screenPosition: [-15, 0],
-			width: 220, height: 300, radius: 6, fillColor: ink, zDistance: 2,
+			width: 220, height: 100, radius: 6, fillColor: ink, zDistance: 2,
 		}));
-		stage.add(() => label('Time goal', 'Lower time wins', 'center-right', -53, -128, 15, null, gold));
+		stage.add(() => label('Time goal', 'Lower time wins', 'center-right', -53, -24, 15, null, gold));
 		courses.forEach(({ name }, i) => {
-			const y = -98 + 25 * i;
+			const y = 12 + 25 * i;
 			stage.add(() => label('Course ' + (i + 1), name, 'center-right', -94, y, 12, null));
 			stage.add(() => label('Split ' + (i + 1), formatTime(times[i]!), 'center-right', -22, y, 12, null, gold));
 		});

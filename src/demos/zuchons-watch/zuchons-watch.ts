@@ -1,16 +1,17 @@
 import { createGame, createStage } from '@zylem/game-lib/core';
-import { getGlobal, setGlobal } from '@zylem/game-lib/globals';
+import { setGlobal } from '@zylem/game-lib/globals';
+import { Color } from 'three';
 import { registerCoastActors } from './actors';
 import { art, characterImageUrls, preloadImages, questCursor } from './art';
 import { createCharacterSelectCamera, setupCharacterSelectStage } from './character-select';
-import { defaultCharacterId, type CharacterId } from './characters';
+import { defaultCharacterId } from './characters';
 import { addResultMenu, addSoundButton } from './interface';
 import { courses } from './courses';
 import { createTrail, setUpCourse } from './level';
 import { heroName } from './names';
 import { coinTotal } from './resources';
 import { createSound } from './sound';
-import { createTitleScreen } from './title-screen';
+import { createTitleScreen, titleBackgroundColor } from './title-screen';
 
 const startingLives = 3;
 
@@ -21,22 +22,16 @@ export default function createDemo() {
 	const titleScreen = createTitleScreen();
 
 	// Workbench discovers stages from the createStage calls in this file.
-	const title = createStage({ defaultLighting: false }, titleScreen.camera);
+	const title = createStage(
+		{ backgroundColor: new Color(titleBackgroundColor), defaultLighting: false },
+		titleScreen.camera,
+	);
 	const characterSelect = createStage(
 		{ backgroundImage: cover, defaultLighting: false },
 		createCharacterSelectCamera(),
 	);
 	const courseStages = [
 		createStage(...trails[0]!.stageArgs), // Harbor Approach
-		createStage(...trails[1]!.stageArgs), // Copper Coast
-		createStage(...trails[2]!.stageArgs), // Captain's Cove
-		createStage(...trails[3]!.stageArgs), // Lighthouse Pier
-		createStage(...trails[4]!.stageArgs), // Swing Street
-		createStage(...trails[5]!.stageArgs), // Jazz Row
-		createStage(...trails[6]!.stageArgs), // Crown Gardens
-		createStage(...trails[7]!.stageArgs), // Rose Terrace
-		createStage(...trails[8]!.stageArgs), // Lunar Lookout
-		createStage(...trails[9]!.stageArgs), // Station Deck
 	];
 	const youWin = createStage({ backgroundImage: cover });
 	const gameOver = createStage({ backgroundImage: cover });
@@ -98,7 +93,7 @@ export default function createDemo() {
 		if (game.isTransitioning() || (current !== title && current !== youWin && current !== gameOver)) return;
 		setGlobal('notice', '');
 		try {
-			if (current === youWin) await changeStage(title, titleScreen.preload);
+			if (current === youWin) await changeStage(title);
 			else await changeStage(characterSelect, () => preloadImages(characterImageUrls()));
 		} catch (error) {
 			if (game.getCurrentStage() !== current) return;
@@ -144,9 +139,7 @@ export default function createDemo() {
 			prepareNext: () => next ? prepareCourses[i + 1]!() : preloadImages([cover]),
 			leave: async (cleared, prepare) => {
 				const destination = cleared ? next ?? youWin : gameOver;
-				const winner = destination === youWin ? getGlobal<CharacterId>('character') : undefined;
 				await changeStage(destination, prepare);
-				if (winner && game.getCurrentStage() === youWin) titleScreen.recordWin(winner);
 			},
 		});
 	});

@@ -1,10 +1,7 @@
 export type CharacterId =
 	| 'captain'
-	| 'zoot-suit-rival'
-	| 'green-astronaut'
 	| 'princess'
-	| 'pachuca'
-	| 'purple-astronaut';
+	| 'zoot-suit-rival';
 
 export interface CharacterStats {
 	walkSpeed: number;
@@ -95,22 +92,6 @@ export const characters: readonly CharacterDefinition[] = [
 		{ canBreakBlocks: true, canPushBarrels: true },
 	),
 	defineCharacter(
-		'zoot-suit-rival',
-		'Zoot Suit Rival',
-		'boardwalk-brass.flac',
-		'Fast sprint · Long coyote time · Immune to howls',
-		zootSuitStats,
-		{ immuneToHowl: true },
-	),
-	defineCharacter(
-		'green-astronaut',
-		'Green Astronaut',
-		'orbital-sunrise.flac',
-		'Slow · High jump · Pushes barrels',
-		{ walkSpeed: 5.4, runSpeed: 7.4, jumpForce: 15.2 },
-		{ canPushBarrels: true },
-	),
-	defineCharacter(
 		'princess',
 		'Princess',
 		'clockwork-ballroom.flac',
@@ -119,19 +100,12 @@ export const characters: readonly CharacterDefinition[] = [
 		{ canBounceEnemies: true, enemyBounceForce: 12.6 },
 	),
 	defineCharacter(
-		'pachuca',
-		'Pachuca',
-		'pier-pressure.flac',
+		'zoot-suit-rival',
+		'Zoot Suit Rival',
+		'boardwalk-brass.flac',
 		'Fast sprint · Long coyote time · Immune to howls',
 		zootSuitStats,
 		{ immuneToHowl: true },
-	),
-	defineCharacter(
-		'purple-astronaut',
-		'Purple Astronaut',
-		'violet-hour.flac',
-		'Slow · Double jump',
-		{ walkSpeed: 5.4, runSpeed: 7.4, jumpForce: 13.0, maxJumps: 2 },
 	),
 ];
 
@@ -178,29 +152,14 @@ export const boxAnchors = {
 		carry: [[54, 38], [54, 39], [54, 36], [54, 38], [54, 39], [54, 36]],
 		throw: [[50, 41], [47, 38], [60, 37], [65, 34], null, null],
 	},
-	'zoot-suit-rival': {
-		pickup: [[58, 48], [58, 48], [58, 48], [54, 44], [55, 39], [56, 37]],
-		carry: [[55, 38], [55, 39], [55, 36], [55, 38], [55, 39], [55, 36]],
-		throw: [[49, 41], [47, 39], [60, 37], [65, 34], null, null],
-	},
-	'green-astronaut': {
-		pickup: [[58, 48], [58, 48], [58, 48], [56, 44], [55, 40], [56, 37]],
-		carry: [[55, 38], [55, 39], [55, 36], [55, 38], [55, 39], [55, 36]],
-		throw: [[51, 41], [48, 38], [61, 36], [65, 33], null, null],
-	},
 	'princess': {
 		pickup: [[58, 48], [58, 48], [58, 48], [53, 44], [54, 39], [55, 37]],
 		carry: [[55, 38], [55, 39], [55, 36], [55, 38], [55, 39], [55, 36]],
 		throw: [[52, 42], [49, 36], [60, 37], [65, 33], null, null],
 	},
-	'pachuca': {
-		pickup: [[58, 48], [58, 48], [58, 48], [54, 43], [55, 38], [54, 35]],
-		carry: [[56, 36], [56, 37], [56, 34], [56, 36], [56, 37], [56, 34]],
-		throw: [[49, 41], [50, 36], [60, 35], [65, 31], null, null],
-	},
-	'purple-astronaut': {
-		pickup: [[58, 48], [58, 48], [58, 48], [55, 44], [55, 40], [55, 38]],
+	'zoot-suit-rival': {
+		pickup: [[58, 48], [58, 48], [58, 48], [54, 44], [55, 39], [56, 37]],
 		carry: [[55, 38], [55, 39], [55, 36], [55, 38], [55, 39], [55, 36]],
-		throw: [[52, 42], [49, 36], [60, 36], [65, 33], null, null],
+		throw: [[49, 41], [47, 39], [60, 37], [65, 34], null, null],
 	},
 } as const;

@@ -1,2 +1,2 @@
-export const gameTitle = 'Zuchons Quest';
+export const gameTitle = 'Zuchons';
 export const heroName = 'Zuchon';

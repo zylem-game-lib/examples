@@ -1,6 +1,5 @@
 // Creates an editable project through Creator's project, file and asset APIs.
 import { readFile } from 'node:fs/promises';
-import { hud } from '../src/demos/zuchons-watch/title.hud.ts';
 import { characters } from '../src/demos/zuchons-watch/characters.ts';
 import { courses } from '../src/demos/zuchons-watch/courses.ts';
 import { gameTitle as title } from '../src/demos/zuchons-watch/names.ts';
@@ -11,13 +10,12 @@ const source = new URL('../src/demos/zuchons-watch/', import.meta.url);
 const assets = new URL('../public/beacon-run/', import.meta.url);
 const files = new Map();
 const media = new Set([
-	'coast-cover.png', 'sprites.png', 'zuchon-icon.png', 'coin-icon.png', 'effects.wav',
-	'quest-background.png', 'quest-logo.png', 'quest-cursor.png',
-	'beyond-the-lighthouse.flac', 'paws-on-deck.flac',
+	'coast-cover.png', 'sprites.png', 'coin-icon.png', 'effects.wav',
+	'quest-cursor.png', 'beyond-the-lighthouse.flac', 'paws-on-deck.flac',
 	'quest-props.png', 'zuchon-box.png', 'life-urn.png', 'cove-enemies.png', 'howl.wav',
 	...courses.map(course => course.background),
-	'copper-coast-tiles.png', 'coast-tiles.png', 'city-tiles.png', 'garden-tiles.png', 'moon-tiles.png',
-	...characters.flatMap(({ id, sheet, icon, music }) => [sheet, icon, music, `quest-${id}.png`]),
+	'copper-coast-tiles.png',
+	...characters.flatMap(({ sheet, icon, music }) => [sheet, icon, music]),
 ]);
 const mimeTypes = { png: 'image/png', wav: 'audio/wav', flac: 'audio/flac' };
 
@@ -52,8 +50,6 @@ try {
 		uploads.push(asset.id);
 		urls[name] = '/api/assets/' + asset.id + '/raw';
 	}
-	const layout = { ...hud, layers: hud.layers.map(layer => ({ ...layer, image: urls[layer.image] })) };
-	files.set('src/title.hud.ts', 'export const hud = ' + JSON.stringify(layout, null, '\t') + ' as const;\n');
 	const projectPath = '/projects/' + project.id;
 	// Creator locates the Workbench stages in the entry file to name their level modules.
 	for (const [path, content] of files) {

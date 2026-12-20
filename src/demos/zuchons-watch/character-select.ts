@@ -6,11 +6,11 @@ import { characters, getCharacter, zuchonAnimations, type CharacterId } from './
 import { cream, gold, ink, label, notice } from './interface';
 
 const columns = 3;
-const rows = 2;
+const rows = 1;
 const cardWidth = 162;
 const cardHeight = 94;
 const gapX = 14;
-const rowOffsets = [-60, 54] as const;
+const rowOffsets = [0] as const;
 const selectedFill = '#1b142d';
 const idleBorder = '#3b3054';
 
