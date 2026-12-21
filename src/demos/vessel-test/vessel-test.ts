@@ -1,3 +1,4 @@
+import { foundryFonts } from '@zylem/game-lib/fonts';
 import { createGame, vessel, createStage } from '@zylem/game-lib/core';
 import { createText } from '@zylem/game-lib/entity';
 import { createGlobal, getGlobal, setGlobal } from '@zylem/game-lib/globals';
@@ -26,18 +27,28 @@ export default function createDemo() {
     });
 
   const vesselTextSetup = createText({
+    font: foundryFonts.text,
+    fontSize: 16,
+    backgroundColor: '#251f22',
+    padding: 8,
     text: '',
     stickToViewport: true,
     screenPosition: { x: 0.5, y: 0.25 },
   });
 
   const vesselText = createText({
+    font: foundryFonts.displayColor,
+    fontSize: 32,
     text: 'Hello World',
     stickToViewport: true,
     screenPosition: { x: 0.5, y: 0.5 },
   });
 
   const vesselTextUpdate = createText({
+    font: foundryFonts.text,
+    fontSize: 16,
+    backgroundColor: '#251f22',
+    padding: 8,
     text: '',
     stickToViewport: true,
     screenPosition: { x: 0.5, y: 0.75 },

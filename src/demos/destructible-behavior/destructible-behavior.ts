@@ -1,3 +1,4 @@
+import { foundryFonts } from '@zylem/game-lib/fonts';
 import { Color, Matrix4, Vector3 } from 'three';
 import { createBox, createSphere, createText } from '@zylem/game-lib/entity';
 import { createCamera, createGame, createStage } from '@zylem/game-lib/core';
@@ -73,9 +74,10 @@ export default function createDemo() {
 	});
 
 	const instructionText = createText({
+		font: foundryFonts.text,
 		name: 'destructible-instructions',
-		text: 'Projectiles auto-launch. Press the z key to reset the round.',
-		fontSize: 17,
+		text: 'Projectiles launch automatically.',
+		fontSize: 16,
 		fontColor: '#f8fafc',
 		backgroundColor: '#13202c',
 		padding: 8,
@@ -195,6 +197,7 @@ export default function createDemo() {
 		});
 
 		const label = createText({
+			font: foundryFonts.text,
 			name: `${slugify(lane.label)}-label`,
 			text: lane.label,
 			fontSize: 24,

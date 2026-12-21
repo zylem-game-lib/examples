@@ -18,7 +18,9 @@ Click or tap the title screen or press Enter to open Character Select. Finish Ha
 
 The title plays **Beyond the Lighthouse**. If the browser blocks autoplay, press **→** to hear it without leaving the title. **Paws on Deck** plays while you browse the three characters. Starting a run switches to your Zuchon's theme. Press **M** to mute or resume the music and effects.
 
-Harbor Approach has its own clock that excludes pauses and transitions. Starting a new run clears the time.
+Press **Escape** or **Enter** during Harbor Approach, or tap **Pause**. Use the arrow keys and Enter, or tap a button, to resume, change sound settings, or quit to the title. The course clock stops during pauses and transitions. Starting a new run clears the time.
+
+The title, character cards, course HUD, and results use the Harbor and Rally fonts. Edit `src/skin.ts` to change the button and window styles. The importer includes the UI images in the Asset Library and the web fonts in `src/resources.ts`.
 
 ## Using boxes and barrels
 

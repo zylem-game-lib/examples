@@ -1,3 +1,4 @@
+import { orbitFonts } from '@zylem/game-lib/fonts';
 import { Color, Vector2 } from 'three';
 import { createGame, createStage } from '@zylem/game-lib/core';
 import { createBox, createText } from '@zylem/game-lib/entity';
@@ -27,9 +28,12 @@ export default function createDemo() {
   });
 
   const rotationsText = createText({
+    font: orbitFonts.text,
     name: 'rotationsText',
     text: '0',
-    fontSize: 24,
+    fontSize: 16,
+    backgroundColor: '#08131c',
+    padding: 8,
     stickToViewport: true,
     screenPosition: { x: 200, y: 100 },
   });

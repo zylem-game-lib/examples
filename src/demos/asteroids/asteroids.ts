@@ -1,10 +1,11 @@
 import { Color, Vector2, Vector3 } from 'three';
 import { createCamera, createGame, createStage, Perspectives } from '@zylem/game-lib/core';
-import { createSprite, createText, destroy, TEXT_TYPE, type ZylemSprite } from '@zylem/game-lib/entity';
+import { createSprite, destroy, type ZylemSprite } from '@zylem/game-lib/entity';
 import { mergeInputConfigs, useArrowsForAxes, useWASDForAxes } from '@zylem/game-lib/input';
 import { ScreenWrapBehavior, Shooter2DBehavior, ThrusterBehavior, type ThrusterEntity } from '@zylem/game-lib/behavior';
 import { setGlobal } from '@zylem/game-lib/globals';
 import { demoAsset } from '../../assets/manifest';
+import { createHudCounter } from '../_shared/hud-counter';
 
 const playerShipImg = demoAsset('general/space/player-ship.png');
 const playerLaserImg = demoAsset('general/space/player-laser.png');
@@ -205,13 +206,7 @@ export default function createDemo() {
     });
   });
 
-  const scoreText = createText({
-    name: 'scoreText',
-    text: 'Score: 0',
-    fontSize: 20,
-    stickToViewport: true,
-    screenPosition: { x: 0.88, y: 0.05 },
-  });
+  const scoreHud = createHudCounter('breeze', 'scoreText', 'Score', 0, 0);
 
   const asteroids = Array.from({ length: 5 }, (_, index) =>
     createAsteroid(index),
@@ -230,12 +225,10 @@ export default function createDemo() {
       },
     },
     stage,
-    scoreText,
-  ).onGlobalChange<number>('score', (score, currentStage) => {
-    currentStage
-      ?.getEntityByName('scoreText', TEXT_TYPE)
-      ?.updateText(`Score: ${score}`);
-  });
+    ...scoreHud.entities,
+  );
+
+  game.onGlobalChange<number>('score', score => scoreHud.counter.updateText(String(score)));
 
   return game;
 }

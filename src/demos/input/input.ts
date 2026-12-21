@@ -1,3 +1,4 @@
+import { orbitFonts } from '@zylem/game-lib/fonts';
 import { Color, Vector2 } from 'three';
 import { createGame, createStage } from '@zylem/game-lib/core';
 import { createText } from '@zylem/game-lib/entity';
@@ -19,17 +20,23 @@ export default function createDemo() {
   );
 
   const inputText = createText({
+    font: orbitFonts.text,
     name: 'inputText',
     text: 'Use a gamepad or keyboard to control the game',
-    fontSize: 24,
+    fontSize: 16,
+    backgroundColor: '#08131c',
+    padding: 8,
     stickToViewport: true,
     screenPosition: { x: 0.5, y: 0.5 },
   });
 
   const mouseInputText = createText({
+    font: orbitFonts.text,
     name: 'mouseInputText',
     text: '<mouse input>',
-    fontSize: 24,
+    fontSize: 16,
+    backgroundColor: '#08131c',
+    padding: 8,
     stickToViewport: true,
     screenPosition: { x: 0.5, y: 0.25 },
   });

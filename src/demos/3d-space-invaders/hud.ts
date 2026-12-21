@@ -1,4 +1,6 @@
 import { createText, TEXT_TYPE } from '@zylem/game-lib/entity';
+import { orbitFonts } from '@zylem/game-lib/fonts';
+import { createHudCounter } from '../_shared/hud-counter';
 
 const HUD_NAMES = {
 	lives: 'space-invaders-3d-lives',
@@ -9,10 +11,9 @@ const HUD_NAMES = {
 } as const;
 
 const HUD_LAYOUT = {
-	lives: { x: 0.12, y: 0.06 },
-	wave: { x: 0.5, y: 0.06 },
-	score: { x: 0.88, y: 0.06 },
-	status: { x: 0.5, y: 0.16 },
+	lives: { x: 12, y: 12 },
+	score: { x: -12, y: 12 },
+	status: { x: 0, y: 64 },
 	gameOver: { x: 0.5, y: 0.5 },
 } as const;
 
@@ -32,6 +33,7 @@ type HudStage = {
 function createStickyText(options: Parameters<typeof createText>[0]) {
 	return createText({
 		stickToViewport: true,
+		font: orbitFonts.text,
 		...options,
 	});
 }
@@ -54,40 +56,36 @@ export function createSpaceInvadersHud() {
 	const livesText = createStickyText({
 		name: HUD_NAMES.lives,
 		text: 'Lives: 3',
-		fontSize: 18,
+		fontSize: 16,
 		fontColor: '#f8fafc',
 		backgroundColor: '#08131c',
 		padding: 8,
+		screenAnchor: 'top-left',
 		screenPosition: HUD_LAYOUT.lives,
 	});
 
-	const waveText = createStickyText({
-		name: HUD_NAMES.wave,
-		text: 'Wave 1',
-		fontSize: 18,
-		fontColor: '#dbeafe',
-		backgroundColor: '#08131c',
-		padding: 8,
-		screenPosition: HUD_LAYOUT.wave,
-	});
+	const wave = createHudCounter('orbit', HUD_NAMES.wave, 'WAVE', 1, 0);
 
 	const scoreText = createStickyText({
 		name: HUD_NAMES.score,
 		text: 'Score: 0',
-		fontSize: 18,
+		fontSize: 16,
 		fontColor: '#f8fafc',
 		backgroundColor: '#08131c',
 		padding: 8,
+		screenAnchor: 'top-right',
 		screenPosition: HUD_LAYOUT.score,
 	});
 
 	const statusText = createStickyText({
 		name: HUD_NAMES.status,
 		text: '',
-		fontSize: 24,
+		font: orbitFonts.displayColor,
+		fontSize: 32,
 		fontColor: '#fde68a',
 		backgroundColor: null,
 		padding: 10,
+		screenAnchor: 'top-center',
 		screenPosition: HUD_LAYOUT.status,
 	});
 	statusText.onSetup(() => {
@@ -97,7 +95,8 @@ export function createSpaceInvadersHud() {
 	const gameOverText = createStickyText({
 		name: HUD_NAMES.gameOver,
 		text: '',
-		fontSize: 40,
+		font: orbitFonts.displayColor,
+		fontSize: 32,
 		fontColor: '#f8fafc',
 		backgroundColor: null,
 		padding: 14,
@@ -109,7 +108,7 @@ export function createSpaceInvadersHud() {
 
 	return {
 		livesText,
-		waveText,
+		wave,
 		scoreText,
 		statusText,
 		gameOverText,
@@ -130,7 +129,7 @@ export function updateWaveHud(
 	currentStage?: HudStage,
 ) {
 	getHudText(currentStage, HUD_NAMES.wave)?.updateText?.(
-		`Wave ${Math.max(1, wave)}`,
+		String(Math.max(1, wave)),
 	);
 }
 

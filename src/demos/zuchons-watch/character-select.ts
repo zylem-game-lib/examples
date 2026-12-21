@@ -1,9 +1,10 @@
 import { createCamera, Perspectives, type createStage } from '@zylem/game-lib/core';
-import { createRect, createSprite } from '@zylem/game-lib/entity';
+import { createSprite } from '@zylem/game-lib/entity';
 import { getGlobal, globalChange, setGlobal } from '@zylem/game-lib/globals';
 import { createCharacterSheet } from './art';
 import { characters, getCharacter, zuchonAnimations, type CharacterId } from './characters';
-import { cream, gold, ink, label, notice } from './interface';
+import { notice } from './interface';
+import { addButton, gold, ink, label, panel, surface } from './skin';
 
 const columns = 3;
 const rows = 1;
@@ -11,9 +12,6 @@ const cardWidth = 162;
 const cardHeight = 94;
 const gapX = 14;
 const rowOffsets = [0] as const;
-const selectedFill = '#1b142d';
-const idleBorder = '#3b3054';
-
 type Stage = ReturnType<typeof createStage>;
 
 export function createCharacterSelectCamera() {
@@ -27,13 +25,15 @@ export function setupCharacterSelectStage(stage: Stage, onStart: () => void) {
 		setGlobal('character', id);
 	}
 
-	stage.add(() => label('Heading', 'Choose your Zuchon', 'top-center', 0, 10, 22, ink, gold, 6));
+	stage.add(() => panel('Heading panel', 'captain', 'top-center', 0, 4, 340, 48));
+	stage.add(() => label('Heading', 'Choose your Zuchon', 'top-center', 0, 5, 32, null, gold));
+	stage.add(() => panel('Summary panel', 'pearl', 'top-center', 0, 61, 376, 36));
 	stage.add(() => {
 		const initial = getCharacter(getGlobal<string>('character'));
-		const summary = label('Character summary', initial.summary, 'top-center', 0, 50, 13, ink, gold, 5);
+		const summary = label('Character summary', initial.summary, 'top-center', 0, 67, 16, null, gold);
 		return summary.onUpdate(globalChange<string>('character', id => summary.updateText(getCharacter(id).summary)));
 	});
-	stage.add(() => notice('top-center', 0, 82));
+	stage.add(() => notice('top-center', 0, 104));
 
 	characters.forEach((character, index) => {
 		const col = index % columns;
@@ -44,33 +44,21 @@ export function setupCharacterSelectStage(stage: Stage, onStart: () => void) {
 		stage.add(() => {
 			const isSelected = (id?: string) => getCharacter(id).id === character.id;
 			const selected = isSelected(getGlobal<string>('character'));
-			const card = createRect({
-				name: 'Card ' + character.id,
-				width: cardWidth,
-				height: cardHeight,
-				radius: 6,
-				fillColor: selected ? selectedFill : ink,
-				strokeColor: selected ? gold : idleBorder,
-				strokeWidth: selected ? 3 : 2,
-				screenAnchor: 'center',
-				screenPosition: [dx, dy],
-				zDistance: 20,
-			});
-			return card
-				.hoverArea({ onClick: () => select(character.id) })
-				.onUpdate(globalChange<string>('character', id => {
-					const active = isSelected(id);
-					card.updateRect({
-						fillColor: active ? selectedFill : ink,
-						strokeColor: active ? gold : idleBorder,
-						strokeWidth: active ? 3 : 2,
-					});
-				}));
+			const card = panel('Card ' + character.id, selected ? 'ivory' : 'pearl', 'center', dx, dy, cardWidth, cardHeight, 20);
+			const refresh = (active: boolean) => {
+				card.updateRect({
+					...surface(active ? 'ivory' : 'pearl'),
+					strokeColor: active ? gold : null, strokeWidth: active ? 3 : 0, radius: 10,
+				});
+			};
+			return card.hoverArea({ onClick: () => select(character.id) })
+				.onSetup(() => refresh(isSelected(getGlobal<string>('character'))))
+				.onUpdate(globalChange<string>('character', id => refresh(isSelected(id))));
 		});
 
 		stage.add(() => createSprite({
 			name: 'Preview ' + character.id,
-			position: { x: dx, y: -dy + 11, z: 0 },
+			position: { x: dx, y: -dy + 9, z: 0 },
 			sheet: createCharacterSheet(character),
 			size: { x: 60, y: 60, z: 1 },
 			animations: zuchonAnimations,
@@ -87,24 +75,27 @@ export function setupCharacterSelectStage(stage: Stage, onStart: () => void) {
 				character.name,
 				'center',
 				dx,
-				dy + 33,
-				13,
+				dy + 28,
+				16,
 				null,
-				selected ? gold : cream,
+				selected ? ink : gold,
 				2,
 			);
 			return nameText
 				.hoverArea({ onClick: () => select(character.id) })
 				.onUpdate(globalChange<string>('character', id => {
-					nameText.options.fontColor = isSelected(id) ? gold : cream;
+					nameText.options.fontColor = isSelected(id) ? ink : gold;
 					nameText.updateText(character.name);
 				}));
 		});
 	});
 
-	stage.add(() => label('Start', 'Start  ↵', 'bottom-center', 0, -46, 19, gold, ink, 10)
-		.hoverArea({ onClick: onStart }));
-	stage.add(() => label('Select controls', 'Select  Arrows or WASD    Start  ↵    Duck  ↓ / S    Box  X', 'bottom-center', 0, -10, 12, ink, cream, 4));
+	addButton(stage, {
+		name: 'Start', text: 'Start Run', anchor: 'bottom-center', x: 0, y: -66, width: 200, height: 44,
+		size: 20, color: 'gold', click: onStart,
+	});
+	stage.add(() => panel('Controls panel', 'pearl', 'bottom-center', 0, -14, 426, 36));
+	stage.add(() => label('Select controls', 'Select  Arrows or WASD    Start  Enter    Duck  ↓ / S    Box  X', 'bottom-center', 0, -21, 16, null, gold));
 
 	let lastX = 0;
 	let lastY = 0;

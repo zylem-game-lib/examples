@@ -255,12 +255,18 @@ test('muting the title silences character select and gameplay until sound is ena
 	await expect.poll(async () => (await audio()).music.at(2) ?? 0).toBeGreaterThan(0);
 });
 
-test('both old links show the dark blue Zuchons title screen without character art', async ({ page }) => {
+test('both old links show the Zuchons title with its three portraits', async ({ page }) => {
 	for (const slug of ['beacon-run', 'zuchons-watch']) {
 		await page.goto(`/demos/${slug}?from=bookmark#play`);
 		await expect(page).toHaveURL(/\/demos\/zuchons-quest\?from=bookmark#play$/);
 		const host = gameHost(page);
 		await expectTitle(host);
+		for (const character of characters) {
+			await expect.poll(() => host.evaluate((element, id) => {
+				const stage = (element as ZylemGameElement).game?.getCurrentStage();
+				return (stage?.getEntityByName('Portrait ' + id) as ZylemRect)?.options.image;
+			}, character.id)).toContain(character.icon);
+		}
 		for (const name of ['Heading', 'Description', 'New game', 'Sound', 'Move controls', 'Touch controls', 'Title background', 'Title captain']) {
 			expect(await textOf(host, name)).toBeUndefined();
 		}
@@ -964,6 +970,30 @@ function hundredths(time: string | undefined) {
 	if (!match) throw new Error('Expected minutes, seconds and hundredths, received ' + time);
 	return Number(match[1]) * 6000 + Number(match[2]) * 100 + Number(match[3]);
 }
+
+test('the Zuchon pause menu freezes play, changes sound, resumes and confirms quitting', async ({ page }) => {
+	await page.goto('/demos/zuchons-quest?screenshot');
+	const host = await start(page);
+	const menu = page.getByRole('dialog', { name: 'Pause menu' });
+	await page.keyboard.press('Escape', { delay: 100 });
+	await expect(menu).toBeVisible();
+	const time = await textOf(host, 'Time');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await menu.getByRole('button', { name: 'Sound on' }).click();
+	await expect(menu.getByRole('button', { name: 'Sound off' })).toBeVisible();
+	await page.keyboard.press('Escape');
+	expect(await textOf(host, 'Time')).toBe(time);
+	await menu.getByRole('button', { name: 'Resume' }).click();
+	await expect(menu).toBeHidden();
+	await expect.poll(() => textOf(host, 'Time')).not.toBe(time);
+	await expect.poll(() => textOf(host, 'Sound')).toBe('Sound off');
+	await clickButton(page, host, 'Pause');
+	await menu.getByRole('button', { name: 'Quit', exact: true }).click();
+	await menu.getByRole('button', { name: 'Quit to title' }).click();
+	await expectTitle(host);
+	await expect(menu).toBeHidden();
+});
 
 test('the course timer counts play time and records the split on You Win', async ({ page }) => {
 	await page.goto('/demos/zuchons-quest?screenshot');

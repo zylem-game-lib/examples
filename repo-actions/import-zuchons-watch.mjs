@@ -1,5 +1,5 @@
 // Creates an editable project through Creator's project, file and asset APIs.
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { characters } from '../src/demos/zuchons-watch/characters.ts';
 import { courses } from '../src/demos/zuchons-watch/courses.ts';
 import { gameTitle as title } from '../src/demos/zuchons-watch/names.ts';
@@ -9,7 +9,9 @@ const origin = new URL(process.argv[2] ?? 'http://localhost:3000').origin;
 const source = new URL('../src/demos/zuchons-watch/', import.meta.url);
 const assets = new URL('../public/beacon-run/', import.meta.url);
 const files = new Map();
+const uiFiles = (await readdir(new URL('ui/', assets))).map(name => 'ui/' + name);
 const media = new Set([
+	...uiFiles.filter(name => name.endsWith('.png')),
 	'coast-cover.png', 'sprites.png', 'coin-icon.png', 'effects.wav',
 	'quest-cursor.png', 'beyond-the-lighthouse.flac', 'paws-on-deck.flac',
 	'quest-props.png', 'zuchon-box.png', 'life-urn.png', 'cove-enemies.png', 'howl.wav',
@@ -31,7 +33,7 @@ async function api(path, method, body) {
 	return response.json();
 }
 
-for (const name of ['zuchons-watch', 'courses', 'level', 'interface', 'title-screen', 'character-select', 'characters', 'runner', 'effects', 'power-ups', 'actors', 'art', 'coins', 'names', 'sound']) {
+for (const name of ['zuchons-watch', 'courses', 'level', 'interface', 'skin', 'pause', 'title-screen', 'character-select', 'characters', 'runner', 'effects', 'power-ups', 'actors', 'art', 'coins', 'names', 'sound']) {
 	files.set('src/' + (name === 'zuchons-watch' ? 'game' : name) + '.ts', await readFile(new URL(name + '.ts', source), 'utf8'));
 }
 files.set('README.md', await readFile(new URL('CREATOR.md', source), 'utf8'));
@@ -41,11 +43,16 @@ let project;
 try {
 	project = await api('/projects', 'POST', { name: title, templateId: 'empty' });
 	const urls = {};
+	// Creator's media library accepts images and audio. Embed the small web fonts in resources.ts.
+	for (const name of uiFiles.filter(file => file.endsWith('.woff2'))) {
+		const font = await readFile(new URL(name, assets));
+		urls[name] = 'data:font/woff2;base64,' + font.toString('base64');
+	}
 	for (const name of media) {
 		const type = mimeTypes[name.split('.').at(-1)];
 		const form = new FormData();
 		form.set('kind', type.split('/')[0]);
-		form.set('file', new Blob([await readFile(new URL(name, assets))], { type }), name);
+		form.set('file', new Blob([await readFile(new URL(name, assets))], { type }), name.replace('/', '-'));
 		const asset = await api('/assets', 'POST', form);
 		uploads.push(asset.id);
 		urls[name] = '/api/assets/' + asset.id + '/raw';

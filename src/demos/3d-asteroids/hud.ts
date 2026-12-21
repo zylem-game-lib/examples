@@ -1,3 +1,5 @@
+import track from '../../assets/hud/orbit/meter-track.png';
+import { orbitFonts } from '@zylem/game-lib/fonts';
 import { createRect, createText, RECT_TYPE, TEXT_TYPE } from '@zylem/game-lib/entity';
 import {
 	HEALTH_BAR_HEIGHT,
@@ -14,12 +16,12 @@ const HUD_NAMES = {
 } as const;
 
 const HUD_LAYOUT = {
-	healthFramePosition: { x: 30, y: 30 },
-	healthFillPosition: { x: 35, y: 35 },
-	healthLabelPosition: { x: 60, y: 43 },
-	scorePosition: { x: 0.88, y: 0.06 },
+	healthFramePosition: { x: 12, y: 24 },
+	healthFillPosition: { x: 16, y: 28 },
+	healthLabelPosition: { x: 12 + HEALTH_BAR_WIDTH + 30, y: 33 },
+	scorePosition: { x: -12, y: 12 },
 	gameOverPosition: { x: 0.5, y: 0.5 },
-	healthInset: 2,
+	healthInset: 4,
 } as const;
 
 const HEALTH_FILL_WIDTH = HEALTH_BAR_WIDTH - HUD_LAYOUT.healthInset * 2;
@@ -51,6 +53,7 @@ function createStickyRect(options: Parameters<typeof createRect>[0]) {
 
 function createStickyText(options: Parameters<typeof createText>[0]) {
 	return createText({
+		font: orbitFonts.text,
 		stickToViewport: true,
 		...options,
 	});
@@ -79,11 +82,11 @@ export function createAsteroidHud() {
 		name: HUD_NAMES.healthFrame,
 		width: HEALTH_BAR_WIDTH,
 		height: HEALTH_BAR_HEIGHT,
-		fillColor: 'rgba(15, 23, 42, 0.45)',
-		strokeColor: '#e2e8f0',
-		strokeWidth: 2,
-		radius: 10,
-		padding: 2,
+		image: track,
+		imageSlice: [4, 4, 4, 4],
+		pixelArt: true,
+		fillColor: null,
+		zDistance: 3,
 		screenPosition: HUD_LAYOUT.healthFramePosition,
 	});
 
@@ -92,34 +95,36 @@ export function createAsteroidHud() {
 		width: HEALTH_FILL_WIDTH,
 		height: HEALTH_FILL_HEIGHT,
 		fillColor: '#22c55e',
-		radius: 10,
+		zDistance: 2,
 		screenPosition: HUD_LAYOUT.healthFillPosition,
 	});
 
 	const healthLabel = createStickyText({
 		name: HUD_NAMES.healthLabel,
 		text: '100%',
-		fontSize: 12,
-		fontColor: '#000000',
-		backgroundColor: null,
-		padding: 6,
+		fontSize: 16,
+		fontColor: '#e1f8ff',
+		backgroundColor: '#08131c',
+		padding: 1,
 		screenPosition: HUD_LAYOUT.healthLabelPosition,
 	});
 
 	const scoreText = createStickyText({
 		name: HUD_NAMES.score,
 		text: 'Score: 0',
-		fontSize: 18,
+		fontSize: 16,
 		fontColor: '#f8fafc',
 		backgroundColor: '#091723',
 		padding: 8,
+		screenAnchor: 'top-right',
 		screenPosition: HUD_LAYOUT.scorePosition,
 	});
 
 	const gameOverText = createStickyText({
 		name: HUD_NAMES.gameOver,
 		text: '',
-		fontSize: 36,
+		font: orbitFonts.displayColor,
+		fontSize: 32,
 		fontColor: '#f8fafc',
 		backgroundColor: null,
 		padding: 14,

@@ -1,9 +1,11 @@
 import { Color, Vector3 } from 'three';
 import { createGame, createStage, createCamera } from '@zylem/game-lib/core';
 import { createBox, createSphere, createZone, createText, destroy } from '@zylem/game-lib/entity';
+import { breezeFonts } from '@zylem/game-lib/fonts';
 import { setGlobal } from '@zylem/game-lib/globals';
 import { ricochetSound } from '@zylem/game-lib/audio';
 import { WorldBoundary2DBehavior, Ricochet2DBehavior, BoundaryRicochetCoordinator } from '@zylem/game-lib/behavior';
+import { createHudCounter } from '../_shared/hud-counter';
 
 export default function createDemo() {
 	const board = { top: 10, bottom: -10, left: -12, right: 12 };
@@ -152,25 +154,14 @@ export default function createDemo() {
 		zoom: 24,
 	});
 
-	const scoreText = createText({
-		name: 'scoreText',
-		text: 'Score: 0',
-		fontSize: 20,
-		stickToViewport: true,
-		screenPosition: { x: 0.1, y: 0.05 },
-	});
-
-	const livesText = createText({
-		name: 'livesText',
-		text: 'Lives: 3',
-		fontSize: 20,
-		stickToViewport: true,
-		screenPosition: { x: 0.9, y: 0.05 },
-	});
+	const scoreHud = createHudCounter('breeze', 'scoreText', 'Score', 0, -58);
+	const livesHud = createHudCounter('breeze', 'livesText', 'Lives', 3, 58);
 
 	const statusText = createText({
 		name: 'statusText',
 		text: '',
+		font: breezeFonts.displayColor,
+		padding: 0,
 		fontSize: 32,
 		stickToViewport: true,
 		screenPosition: { x: 0.5, y: 0.5 },
@@ -202,8 +193,8 @@ export default function createDemo() {
 		paddle,
 		ball,
 		failZone,
-		scoreText,
-		livesText,
+		...scoreHud.entities,
+		...livesHud.entities,
 		statusText,
 		...bricks,
 	);
@@ -227,11 +218,11 @@ export default function createDemo() {
 	});
 
 	game.onGlobalChange<number>('score', value => {
-		scoreText.updateText(`Score: ${value}`);
+		scoreHud.counter.updateText(String(value));
 	});
 
 	game.onGlobalChange<number>('lives', value => {
-		livesText.updateText(`Lives: ${value}`);
+		livesHud.counter.updateText(String(value));
 	});
 
 	return game;

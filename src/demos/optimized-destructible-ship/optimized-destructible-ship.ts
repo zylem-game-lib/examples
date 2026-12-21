@@ -1,3 +1,4 @@
+import { foundryFonts } from '@zylem/game-lib/fonts';
 import {
 	AmbientLight,
 	Color,
@@ -60,6 +61,7 @@ function createWorldLabel(
 	backgroundColor: string,
 ) {
 	return createText({
+		font: foundryFonts.text,
 		name,
 		text,
 		fontSize: 22,
@@ -77,6 +79,7 @@ function createStatusLabel(
 	fontColor: string,
 ) {
 	return createText({
+		font: foundryFonts.text,
 		name,
 		text: 'loading',
 		fontSize: 18,
@@ -263,9 +266,10 @@ export default function createDemo() {
 	});
 
 	const instructionText = createText({
+		font: foundryFonts.text,
 		name: 'optimized-destructible-instructions',
-		text: 'Optimized GLB destructible demo. Auto-cycles after prebake. Press space to fracture now, or z / r to repair.',
-		fontSize: 17,
+		text: 'Ships fracture automatically after prebaking. Z or R repairs.',
+		fontSize: 16,
 		fontColor: '#f8fafc',
 		backgroundColor: '#09131d',
 		padding: 8,

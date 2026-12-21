@@ -1,11 +1,12 @@
 import { Color, Vector2, Vector3 } from 'three';
 import { createCamera, entitySpawner, createGame, Perspectives, createStage } from '@zylem/game-lib/core';
-import { destroy, createSprite, createText, TEXT_TYPE } from '@zylem/game-lib/entity';
+import { destroy, createSprite } from '@zylem/game-lib/entity';
 import { setGlobal } from '@zylem/game-lib/globals';
 import { WorldBoundary2DBehavior } from '@zylem/game-lib/behavior';
 import { moveBy, sequence, repeatForever } from '@zylem/game-lib/actions';
 import { useArrowsForAxes } from '@zylem/game-lib/input';
 import { demoAsset } from '../../assets/manifest';
+import { createHudCounter } from '../_shared/hud-counter';
 
 const playerShip = demoAsset('general/space/player-ship.png');
 const enemyShip = demoAsset('general/space/enemy-ship.png');
@@ -138,21 +139,8 @@ export default function createDemo() {
   stage.add(...enemies);
   stage.setInputConfiguration(useArrowsForAxes('p1'));
 
-  const livesText = createText({
-    name: 'livesText',
-    text: 'Lives: 3',
-    fontSize: 20,
-    stickToViewport: true,
-    screenPosition: { x: 0.1, y: 0.05 },
-  });
-
-  const scoreText = createText({
-    name: 'scoreText',
-    text: 'Score: 0',
-    fontSize: 20,
-    stickToViewport: true,
-    screenPosition: { x: 0.9, y: 0.05 },
-  });
+  const scoreHud = createHudCounter('breeze', 'scoreText', 'Score', 0, -58);
+  const livesHud = createHudCounter('breeze', 'livesText', 'Lives', 3, 58);
 
   const game = createGame(
     {
@@ -168,19 +156,12 @@ export default function createDemo() {
       },
     },
     stage,
-    livesText,
-    scoreText,
-  )
-    .onGlobalChange<number>('score', (score, stage) => {
-      stage
-        ?.getEntityByName('scoreText', TEXT_TYPE)
-        ?.updateText(`Score: ${score}`);
-    })
-    .onGlobalChange<number>('lives', (lives, stage) => {
-      stage
-        ?.getEntityByName('livesText', TEXT_TYPE)
-        ?.updateText(`Lives: ${lives}`);
-    });
+    ...scoreHud.entities,
+    ...livesHud.entities,
+  );
+
+  game.onGlobalChange<number>('score', score => scoreHud.counter.updateText(String(score)));
+  game.onGlobalChange<number>('lives', lives => livesHud.counter.updateText(String(lives)));
 
   return game;
 }

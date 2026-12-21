@@ -577,7 +577,7 @@ export default function createDemo() {
 		},
 		stage,
 		hud.livesText,
-		hud.waveText,
+		...hud.wave.entities,
 		hud.scoreText,
 		hud.statusText,
 		hud.gameOverText,

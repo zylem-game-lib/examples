@@ -24,6 +24,20 @@ Vite serves the app on [http://localhost:9001](http://localhost:9001) by default
 
 Run `pnpm build` followed by `pnpm preview` to try the production bundle locally. On localhost, Vite proxies demo assets through `/cdn`. The deployed gallery loads them directly from the CDN.
 
+### In-game menus
+
+Select **Menu** or press **Esc** inside a demo to pause. Use **↑** and **↓** to select an action and **Enter** to confirm. In **Options**, use **Tab** to move between controls. **OK** applies changes. **Cancel** or **Esc** discards them.
+
+The shared menu can show control hints and a frame counter or resize the bottom bar. **Restart** starts a fresh demo. Pong has settings for effects, volume, key hints and court color. Zuchons keeps its own pause menu.
+
+| Gallery section | Theme | Fonts |
+| --- | --- | --- |
+| Classic Remakes | Breeze | Breeze and Pop |
+| Game Demos and Basic | Orbit | Orbit and Comet |
+| Tech Demos, Advanced and Misc | Foundry | Foundry and Gauge |
+
+The [gallery UI](src/demos/_shared/demo-ui.ts) selects the theme by section. Add a control hint there for a new example. Demos without a hint show their name.
+
 ### Mobile landscape play
 
 On a phone or tablet, rotate an active demo into landscape to hide the bottom menu and build label. The game uses the available viewport height, and its touch controls no longer reserve space for the hidden menu.

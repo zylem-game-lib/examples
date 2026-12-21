@@ -19,6 +19,7 @@ import {
   setMeasuredViewportSize,
 } from '../../../store/demoViewportStore';
 import { isScreenshotModeSearch } from '../../../screenshot-mode';
+import { attachDemoUi } from '../../../demos/_shared/demo-ui';
 import {
   multiplayerLobbyStore,
   resetMultiplayerLobbyForExampleSwitch,
@@ -175,7 +176,17 @@ const ExampleRunner: Component<DemoViewerProps> = (props) => {
 
     activeExample.load().then((gameModule) => {
       if (generation !== demoLoadGeneration) return;
-      setExample(gameModule.default());
+      // Use a fresh demo factory on restart to reset globals, spawners and stage-local state.
+      const startDemo = () => {
+        if (generation !== demoLoadGeneration) return;
+        const game = gameModule.default();
+        attachDemoUi(game, activeExample, () => {
+          if (activeExample.id === 'multiplayer-lobby') resetMultiplayerLobbyForExampleSwitch();
+          startDemo();
+        });
+        setExample(game);
+      };
+      startDemo();
       // In play mode the stage owns pointer input, including native HUD buttons.
       editorEvents.emit({ type: 'debug', payload: { enabled: activeExample.section !== 'Game Demos' } });
     });

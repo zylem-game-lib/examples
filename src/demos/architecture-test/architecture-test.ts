@@ -1,3 +1,5 @@
+import { foundryFonts } from '@zylem/game-lib/fonts';
+import { TEXT_TYPE } from '@zylem/game-lib/entity';
 import { createGame, StageManager, type StageBlueprint } from '@zylem/game-lib/core';
 import { demoAsset } from '../../assets/manifest';
 
@@ -12,8 +14,11 @@ const myStageBlueprint: StageBlueprint = {
       position: [20, 20],
       data: {
         text: 'Hello Data-Driven World!',
-        fontSize: 40,
-        fontColor: '#00FF00',
+        fontSize: 24,
+        fontColor: '#ffedcf',
+        backgroundColor: '#251f22',
+        screenAnchor: 'top-center',
+        screenPosition: [0, 20],
       },
     },
     {
@@ -32,8 +37,10 @@ export default function createDemo() {
   StageManager.registerStaticStage(myStageBlueprint.id, myStageBlueprint);
 
   const game = createGame({ id: 'arch-test', debug: true });
-  game.onSetup(() => {
-    void game.loadStageFromId(myStageBlueprint.id);
+  game.onSetup(async () => {
+    await game.loadStageFromId(myStageBlueprint.id);
+    // Keep the blueprint serializable and bind the font to the live entity.
+    game.getCurrentStage()?.getEntityByName('hello-text', TEXT_TYPE)?.updateFont(foundryFonts.text);
   });
   return game;
 }

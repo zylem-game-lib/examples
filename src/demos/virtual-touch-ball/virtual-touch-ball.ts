@@ -1,3 +1,4 @@
+import { orbitFonts } from '@zylem/game-lib/fonts';
 import { createBox, createPlane, createSphere, createText } from '@zylem/game-lib/entity';
 import { createCamera, createGame, createStage } from '@zylem/game-lib/core';
 import { defaultTouchControls } from '@zylem/game-lib/input-ui';
@@ -131,27 +132,30 @@ export default function createDemo() {
   });
 
   const titleText = createText({
+    font: orbitFonts.displayColor,
     name: 'touch-ball-title',
     text: 'Virtual Touch Ball',
-    fontSize: 26,
+    fontSize: 32,
     stickToViewport: true,
     screenPosition: { x: 0.5, y: 0.06 },
   });
 
   const modeText = createText({
+    font: orbitFonts.text,
     name: 'touch-ball-mode',
     text: `Current look: ${currentLookLabel}`,
-    fontSize: 18,
+    fontSize: 16,
     stickToViewport: true,
-    screenPosition: { x: 0.5, y: 0.11 },
+    screenPosition: { x: 0.5, y: 0.13 },
   });
 
   const inputText = createText({
+    font: orbitFonts.text,
     name: 'touch-ball-input',
-    text: 'Move with the joystick or WASD/arrows. A swaps palettes. B swaps shaders.',
+    text: 'Move with the stick, WASD or arrows.',
     fontSize: 16,
     stickToViewport: true,
-    screenPosition: { x: 0.5, y: 0.16 },
+    screenPosition: { x: 0.5, y: 0.19 },
   });
 
   const applyColorLook = (nextIndex: number) => {
@@ -269,6 +273,7 @@ export default function createDemo() {
         buttons: ['A', 'B'],
         override: {
           style: {
+            bottom: 'calc(var(--mobile-shell-bottom-bar-height, 0px) + env(safe-area-inset-bottom, 0px))',
             filter: 'drop-shadow(0 18px 30px rgba(3, 7, 18, 0.42))',
           },
         },

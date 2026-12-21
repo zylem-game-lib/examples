@@ -10,6 +10,10 @@ import {
   ensureMultiplayerLobbyDeviceId,
   multiplayerLobbyStore,
 } from '../multiplayer-lobby-store';
+import panel from '../../../assets/hud/foundry/window-main.png';
+import button from '../../../assets/hud/foundry/button-primary-normal.png';
+import focused from '../../../assets/hud/foundry/button-primary-focused.png';
+import pressed from '../../../assets/hud/foundry/button-primary-pressed.png';
 import * as styles from './MultiplayerLobby.css';
 
 const SWATCHES: { label: string; u32: number }[] = [
@@ -65,13 +69,19 @@ const MultiplayerLobby: Component = () => {
 
   return (
     <div class={styles.overlay} data-multiplayer-lobby data-tick={tick()}>
-      <div class={styles.panel}>
+      <div
+        class={styles.panel}
+        style={{
+          '--lobby-panel': `url("${panel}")`,
+          '--join-normal': `url("${button}")`,
+          '--join-focused': `url("${focused}")`,
+          '--join-pressed': `url("${pressed}")`,
+        }}
+      >
         <h2 class={styles.title}>Join session</h2>
         <p class={styles.hint}>
-          Enter a name and pick a colour to join. Multiplayer sync is enabled
-          when a SpacetimeDB server is available (see{' '}
-          <code class={styles.code}>server/README.md</code>
-          ); otherwise the game runs in single-player mode.
+          Choose a name and color. Play together when the SpacetimeDB server
+          is available or solo when offline.
         </p>
         <label class={styles.field}>
           <span class={styles.label}>Display name</span>

@@ -6,6 +6,7 @@ import { art, characterImageUrls, preloadImages, questCursor } from './art';
 import { createCharacterSelectCamera, setupCharacterSelectStage } from './character-select';
 import { defaultCharacterId } from './characters';
 import { addResultMenu, addSoundButton } from './interface';
+import { addPauseMenu } from './pause';
 import { courses } from './courses';
 import { createTrail, setUpCourse } from './level';
 import { heroName } from './names';
@@ -62,7 +63,7 @@ export default function createDemo() {
 				' ': ['buttons.A'], ArrowUp: ['buttons.A', 'axes.Up'], w: ['buttons.A', 'axes.Up'], W: ['buttons.A', 'axes.Up'],
 				ArrowDown: ['axes.Down'], s: ['axes.Down'], S: ['axes.Down'],
 				Shift: ['buttons.B'], x: ['buttons.X'], X: ['buttons.X'],
-				Enter: ['buttons.Start'], m: ['buttons.Select'], M: ['buttons.Select'],
+				Escape: ['buttons.Y'], Enter: ['buttons.Start'], m: ['buttons.Select'], M: ['buttons.Select'],
 			},
 		},
 	});
@@ -128,8 +129,13 @@ export default function createDemo() {
 	addResultMenu(youWin, 'You Win', advanceMenu, times);
 	addResultMenu(gameOver, 'Game Over', advanceMenu, times);
 	for (const stage of [characterSelect, ...courseStages, youWin, gameOver]) {
-		addSoundButton(stage, sound.toggle);
+		addSoundButton(stage, sound.toggle, courseStages.includes(stage));
 	}
+
+	addPauseMenu(game, courseStages, {
+		toggleSound: sound.toggle,
+		quit: () => void changeStage(title),
+	});
 
 	const prepareCourses: Array<() => Promise<unknown>> = courseStages.map((stage, i) => {
 		const next = courseStages[i + 1];

@@ -1,36 +1,28 @@
 import type { Stage } from './level';
-import { createRect, createText, type ScreenAnchor } from '@zylem/game-lib/entity';
-import { getGlobal, globalChange, globalChanges } from '@zylem/game-lib/globals';
+import { createRect, type ScreenAnchor } from '@zylem/game-lib/entity';
+import { getGlobal, globalChange } from '@zylem/game-lib/globals';
 import { art } from './art';
 import { getCharacter } from './characters';
 import { courses } from './courses';
-
-export const ink = '#0c0814';
-export const cream = '#fff1ca';
-export const gold = '#ffda87';
-
-export function label(name: string, text: string, anchor: ScreenAnchor, x: number, y: number,
-	size = 16, fill: string | null = ink, color = cream, padding = 6) {
-	return createText({
-		name, text, screenAnchor: anchor, screenPosition: [x, y], fontSize: size,
-		fontFamily: 'Consolas, Menlo, monospace', fontColor: color, backgroundColor: fill, padding,
-	});
-}
+import { addButton, cream, gold, icon, ink, label, panel } from './skin';
 
 export function notice(anchor: ScreenAnchor, x: number, y: number) {
-	const text = label('Notice', '', anchor, x, y, 14);
+	const text = label('Notice', '', anchor, x, y, 16, ink, gold, 5);
 	return text.onSetup(() => { if (text.group) text.group.visible = false; }).onUpdate(globalChange<string>('notice', message => {
 		text.updateText(message);
 		if (text.group) text.group.visible = Boolean(message);
 	}));
 }
 
-export function addSoundButton(stage: Stage, toggle: () => void) {
-	stage.add(() => {
-		const button = label('Sound', getGlobal('muted') ? 'Sound off' : 'Sound on', 'top-right', -16, 14, 15, ink, cream, 9);
-		return button.hoverArea({ onClick: toggle }).onUpdate(
-			globalChange<boolean>('muted', muted => button.updateText(muted ? 'Sound off' : 'Sound on')),
-		);
+export function addSoundButton(stage: Stage, toggle: () => void, inCourse: boolean) {
+	// The examples browser keeps its landscape menu in the top-right corner.
+	const touch = window.matchMedia('(pointer: coarse)').matches;
+	addButton(stage, {
+		name: 'Sound', text: () => getGlobal('muted') ? 'Sound off' : 'Sound on',
+		...(touch
+			? { anchor: 'top-left' as const, x: inCourse ? 96 : 10, y: inCourse ? 56 : 10, height: inCourse ? 32 : 36 }
+			: { anchor: 'top-right' as const, x: -10, y: 10 }),
+		width: 90, color: 'blue', click: toggle,
 	});
 }
 
@@ -40,38 +32,33 @@ function formatTime(hundredths: number) {
 }
 
 export function addResultMenu(stage: Stage, heading: 'You Win' | 'Game Over', start: () => void, times: number[]) {
-	stage.add(() => label('Heading', heading, 'center-left', 40, -73, 40, ink, gold, 10));
-	const description = heading === 'You Win' ? 'You cleared Harbor Approach!' : 'You ran out of lives.';
-	stage.add(() => label('Description', description, 'center-left', 40, 5, 15));
-	stage.add(() => {
-		const result = label('Final coins', `${getGlobal('coins')} / ${getGlobal('coinTotal')} coins`, 'center-left', 40, 39, 16, ink, gold);
-		return result.onUpdate(globalChanges<number>(['coins', 'coinTotal'], ([coins, total]) =>
-			result.updateText(`${coins} / ${total} coins`)));
-	});
-	stage.add(() => label('Total time', 'Total  ' + formatTime(times.reduce((a, b) => a + b, 0)),
-		'center-left', 40, 78, 19, ink, gold));
-	if (heading === 'You Win') {
-		stage.add(() => createRect({
-			name: 'Course times', screenAnchor: 'center-right', screenPosition: [-15, 0],
-			width: 220, height: 100, radius: 6, fillColor: ink, zDistance: 2,
-		}));
-		stage.add(() => label('Time goal', 'Lower time wins', 'center-right', -53, -24, 15, null, gold));
+	const won = heading === 'You Win';
+	stage.add(() => panel('Results', 'captain', 'center', 0, 0, 328, 312));
+	stage.add(() => icon('Result emblem', won ? 'trophy' : 'paw', 'center', 0, -122, 32));
+	stage.add(() => label('Heading', heading, 'center', 0, -76, 48, null, gold));
+	const description = won ? 'You cleared Harbor Approach!' : 'You ran out of lives.';
+	stage.add(() => label('Description', description, 'center', 0, -32));
+	stage.add(() => label('Final coins', `${getGlobal('coins')} / ${getGlobal('coinTotal')} coins`, 'center', 0, -6, 18, null, gold));
+	stage.add(() => label('Total time', 'Total  ' + formatTime(times.reduce((a, b) => a + b, 0)), 'center', 0, 20, 18));
+	if (won) {
+		stage.add(() => panel('Course times', 'pearl', 'center', 0, 62, 248, 36));
 		courses.forEach(({ name }, i) => {
-			const y = 12 + 25 * i;
-			stage.add(() => label('Course ' + (i + 1), name, 'center-right', -94, y, 12, null));
-			stage.add(() => label('Split ' + (i + 1), formatTime(times[i]!), 'center-right', -22, y, 12, null, gold));
+			stage.add(() => label('Course ' + (i + 1), name, 'center', -47, 62));
+			stage.add(() => label('Split ' + (i + 1), formatTime(times[i]!), 'center', 65, 62, 16, null, gold));
 		});
 	}
-	const action = heading === 'You Win' ? 'Back to title' : 'Play again';
-	stage.add(() => label(action, action + '  ↵', 'center-left', 40, 134, 21, gold, ink, 12)
-		.hoverArea({ onClick: start }));
+	const action = won ? 'Back to title' : 'Play again';
+	addButton(stage, { name: action, text: action, anchor: 'center', x: 0, y: 113, width: 192, size: 20, height: 40, color: 'gold', click: start });
 	stage.add(() => notice('top-center', 0, 15));
 }
 
 export function addCourseHud(stage: Stage, name: string, time: () => number, boxAction: () => string) {
-	stage.add(() => label('Course', name, 'top-center', 0, 14, 15));
+	stage.add(() => panel('Course panel', 'captain', 'top-center', 0, 10, 196, 38));
+	stage.add(() => label('Course', name, 'top-center', 0, 17));
+	addCounters(stage);
+	stage.add(() => panel('Timer panel', 'pearl', 'top-left', 10, 56, 82, 32));
 	stage.add(() => {
-		const clock = label('Time', formatTime(0), 'top-left', 15, 58, 16, ink, gold);
+		const clock = label('Time', formatTime(0), 'top-left', 24, 59, 18, null, gold);
 		let displayed = 0;
 		return clock.onUpdate(() => {
 			const next = time();
@@ -80,39 +67,43 @@ export function addCourseHud(stage: Stage, name: string, time: () => number, box
 			clock.updateText(formatTime(next));
 		});
 	});
-	stage.add(() => createRect({
-		name: 'Counters', width: 166, height: 40, radius: 4, fillColor: ink,
-		screenAnchor: 'top-left', screenPosition: [15, 14], zDistance: 2,
-	}));
-	stage.add(() => {
-		const character = getCharacter(getGlobal<string>('character'));
-		const icon = createRect({
-			name: 'zuchon icon', image: art(character.icon), fillColor: null, width: 32, height: 32,
-			screenAnchor: 'top-left', screenPosition: [18, 17],
-		});
-		return icon.onUpdate(globalChange<string>('character', id =>
-			icon.updateRect({ image: art(getCharacter(id).icon) })));
-	});
-	stage.add(() => createRect({
-		name: 'coin icon', image: art('coin-icon.png'), fillColor: null, width: 27, height: 36,
-		screenAnchor: 'top-left', screenPosition: [82, 15],
-	}));
-	stage.add(() => {
-		const lives = label('Lives', String(getGlobal('lives')), 'top-left', 52, 17, 17, null);
-		return lives.onUpdate(globalChange<number>('lives', value => lives.updateText(String(value))));
-	});
-	stage.add(() => {
-		const coins = label('Coins', `${getGlobal('coins')}/${getGlobal('coinTotal')}`, 'top-left', 106, 17, 17, null, gold);
-		return coins.onUpdate(globalChanges<number>(['coins', 'coinTotal'], ([count, total]) =>
-			coins.updateText(`${count}/${total}`)));
-	});
 	stage.add(() => notice('top-center', 0, 62));
 	stage.add(() => {
-		const prompt = label('Box action', '', 'top-center', 0, 62, 14, gold, ink);
+		const prompt = label('Box action', '', 'top-center', 0, 56, 16, gold, ink, 4);
 		return prompt.onUpdate(() => {
 			const action = getGlobal('notice') ? '' : boxAction();
 			if (action !== prompt.options.text) prompt.updateText(action);
 			if (prompt.group) prompt.group.visible = Boolean(action);
 		});
 	});
+}
+
+function addCounters(stage: Stage) {
+	const y = 10;
+	const character = () => getCharacter(getGlobal<string>('character'));
+	const lives = () => String(getGlobal('lives'));
+	const coins = () => `${getGlobal('coins')}/${getGlobal('coinTotal')}`;
+
+	stage.add(() => panel('Counters', 'pearl', 'top-left', 10, y, 150, 42));
+	stage.add(() => {
+		const face = createRect({
+			name: 'zuchon icon', image: art(character().icon),
+			width: 28, height: 28, fillColor: null, pixelArt: true,
+			screenAnchor: 'top-left', screenPosition: [18, y + 7],
+		});
+		return face.onUpdate(globalChange<string>('character', () => face.updateRect({ image: art(character().icon) })));
+	});
+	stage.add(() => icon('Heart', 'heart', 'top-left', 46, y + 10));
+	stage.add(() => createRect({
+		name: 'coin icon', image: art('coin-icon.png'), fillColor: null, pixelArt: true,
+		width: 21, height: 28, screenAnchor: 'top-left', screenPosition: [88, y + 7],
+	}));
+	for (const [name, x, value, color] of [['Lives', 69, lives, cream], ['Coins', 110, coins, gold]] as const) {
+		stage.add(() => {
+			const text = label(name, value(), 'top-left', x, y + 8, 18, null, color);
+			return text.onUpdate(() => {
+				if (text.options.text !== value()) text.updateText(value());
+			});
+		});
+	}
 }

@@ -1,5 +1,4 @@
 import { globalStyle, style } from '@vanilla-extract/css';
-import { vars } from '@zylem/ui';
 
 export const overlay = style({
   position: 'absolute',
@@ -9,41 +8,33 @@ export const overlay = style({
   alignItems: 'center',
   justifyContent: 'center',
   padding: '1rem',
-  background: `color-mix(in srgb, ${vars.colors.background} 82%, transparent)`,
-  backdropFilter: 'blur(6px)',
+  background: '#10112280',
+  overflow: 'auto',
 });
 
 export const panel = style({
-  width: 'min(22rem, 100%)',
-  padding: '1.25rem 1.35rem',
-  borderRadius: '1rem',
-  border: `1px solid color-mix(in srgb, ${vars.colors.border} 70%, transparent)`,
-  background: `color-mix(in srgb, ${vars.colors.surface} 94%, black 6%)`,
-  boxShadow: [
-    '0 16px 40px rgba(0, 0, 0, 0.35)',
-    'inset 0 0 0 1px rgba(255, 255, 255, 0.05)',
-  ].join(', '),
+  boxSizing: 'border-box',
+  width: 'min(26rem, 100%)',
+  maxHeight: '100%',
+  overflow: 'auto',
+  border: 'solid transparent',
+  borderWidth: '26px 33px',
+  borderImage: 'var(--lobby-panel) 26 33 fill',
+  fontFamily: '"Zylem Gauge", monospace',
+  imageRendering: 'pixelated',
+  color: '#ffedcf',
 });
 
 export const title = style({
-  margin: '0 0 0.35rem',
-  fontSize: '1.2rem',
-  fontWeight: 700,
-  color: vars.colors.text,
+  margin: '0 0 0.5rem',
+  font: '32px/1.15 "Zylem Foundry Color", monospace',
+  textAlign: 'center',
 });
 
 export const hint = style({
   margin: '0 0 1rem',
-  fontSize: '0.78rem',
-  lineHeight: 1.45,
-  color: vars.colors.text,
-  opacity: 0.72,
-});
-
-export const code = style({
-  fontFamily:
-    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-  fontSize: '0.76em',
+  fontSize: '16px',
+  lineHeight: 1.25,
 });
 
 export const field = style({
@@ -54,25 +45,20 @@ export const field = style({
 });
 
 export const label = style({
-  fontSize: '0.8rem',
-  fontWeight: 600,
-  color: vars.colors.text,
-  opacity: 0.85,
+  fontSize: '16px',
+  color: '#ffbd6b',
 });
 
 export const input = style({
-  width: 'stretch',
+  width: '100%',
+  boxSizing: 'border-box',
   padding: '0.5rem 0.65rem',
-  borderRadius: '0.5rem',
-  border: `1px solid color-mix(in srgb, ${vars.colors.border} 85%, transparent)`,
-  background: vars.colors.background,
-  color: vars.colors.text,
-  fontSize: '0.95rem',
+  border: '2px solid #716359',
+  background: '#101016',
+  color: '#fff3ed',
+  font: 'inherit',
   selectors: {
-    '&:focus': {
-      outline: `2px solid color-mix(in srgb, ${vars.colors.primary} 55%, transparent)`,
-      outlineOffset: '1px',
-    },
+    '&:focus': { outline: '2px solid #ffbd6b', outlineOffset: '1px' },
   },
 });
 
@@ -97,31 +83,26 @@ export const swatch = style({
 });
 
 export const swatchActive = style({
-  borderColor: vars.colors.text,
-  boxShadow: `0 0 0 2px color-mix(in srgb, ${vars.colors.primary} 45%, transparent)`,
+  borderColor: '#fff3ed',
+  boxShadow: '0 0 0 2px #d54419',
 });
 
 export const enter = style({
-  width: 'stretch',
+  width: '100%',
+  boxSizing: 'border-box',
+  textAlign: 'center',
   marginTop: '0.25rem',
-  padding: '0.55rem 0.75rem',
-  border: 0,
-  borderRadius: '0.5rem',
-  fontWeight: 600,
-  fontSize: '0.95rem',
+  border: 'solid transparent',
+  borderWidth: '10px 14px',
+  borderImage: 'var(--join-normal) 10 14 fill',
+  background: 'transparent',
+  font: '20px/1 "Zylem Gauge", monospace',
   cursor: 'pointer',
-  color: vars.colors.background,
-  background: vars.colors.primary,
+  color: '#fff6dc',
   selectors: {
-    '&:hover': {
-      filter: 'brightness(1.05)',
-    },
-    '&:active': {
-      transform: 'translateY(1px)',
-    },
+    '&:hover, &:focus-visible': { borderImageSource: 'var(--join-focused)' },
+    '&:active': { borderImageSource: 'var(--join-pressed)' },
   },
 });
 
-globalStyle(`${input}::placeholder`, {
-  color: `color-mix(in srgb, ${vars.colors.text} 60%, transparent)`,
-});
+globalStyle(`${input}::placeholder`, { color: '#c3aba0' });
