@@ -1,4 +1,4 @@
-import { foundryFonts } from '@zylem/game-lib/fonts';
+import { orbitFonts } from '@zylem/game-lib/fonts';
 import {
 	AmbientLight,
 	Color,
@@ -61,11 +61,11 @@ function createWorldLabel(
 	backgroundColor: string,
 ) {
 	return createText({
-		font: foundryFonts.text,
+		font: orbitFonts.text,
 		name,
 		text,
 		fontSize: 22,
-		fontColor: '#f8fafc',
+		fontColor: '#96eaff',
 		backgroundColor,
 		padding: 8,
 		stickToViewport: false,
@@ -79,7 +79,7 @@ function createStatusLabel(
 	fontColor: string,
 ) {
 	return createText({
-		font: foundryFonts.text,
+		font: orbitFonts.text,
 		name,
 		text: 'loading',
 		fontSize: 18,
@@ -266,12 +266,12 @@ export default function createDemo() {
 	});
 
 	const instructionText = createText({
-		font: foundryFonts.text,
+		font: orbitFonts.text,
 		name: 'optimized-destructible-instructions',
 		text: 'Ships fracture automatically after prebaking. Z or R repairs.',
 		fontSize: 16,
-		fontColor: '#f8fafc',
-		backgroundColor: '#09131d',
+		fontColor: '#96eaff',
+		backgroundColor: '#08131c',
 		padding: 8,
 		stickToViewport: true,
 		screenPosition: { x: 0.5, y: 0.08 },

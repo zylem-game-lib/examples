@@ -1,4 +1,4 @@
-import { foundryFonts } from '@zylem/game-lib/fonts';
+import { orbitFonts } from '@zylem/game-lib/fonts';
 import { Color, Matrix4, Vector3 } from 'three';
 import { createBox, createSphere, createText } from '@zylem/game-lib/entity';
 import { createCamera, createGame, createStage } from '@zylem/game-lib/core';
@@ -74,12 +74,12 @@ export default function createDemo() {
 	});
 
 	const instructionText = createText({
-		font: foundryFonts.text,
+		font: orbitFonts.text,
 		name: 'destructible-instructions',
 		text: 'Projectiles launch automatically.',
 		fontSize: 16,
-		fontColor: '#f8fafc',
-		backgroundColor: '#13202c',
+		fontColor: '#96eaff',
+		backgroundColor: '#08131c',
 		padding: 8,
 		stickToViewport: true,
 		screenPosition: { x: 0.5, y: 0.08 },
@@ -197,12 +197,12 @@ export default function createDemo() {
 		});
 
 		const label = createText({
-			font: foundryFonts.text,
+			font: orbitFonts.text,
 			name: `${slugify(lane.label)}-label`,
 			text: lane.label,
 			fontSize: 24,
-			fontColor: '#f8fafc',
-			backgroundColor: '#0b1620',
+			fontColor: '#96eaff',
+			backgroundColor: '#08131c',
 			padding: 8,
 			stickToViewport: false,
 			position: {

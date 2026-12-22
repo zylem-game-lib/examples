@@ -4,7 +4,8 @@ import type { ZylemGameElement } from '@zylem/game-lib/web-components';
 
 for (const [id, theme] of [
 	['basic-ball', 'orbit'],
-	['ricochet', 'foundry'],
+	['ricochet', 'orbit'],
+	['fps', 'foundry'],
 	['asteroids', 'breeze'],
 	['breakout', 'breeze'],
 	['robotron', 'breeze'],

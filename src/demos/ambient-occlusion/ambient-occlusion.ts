@@ -1,4 +1,4 @@
-import { foundryFonts } from '@zylem/game-lib/fonts';
+import { orbitFonts } from '@zylem/game-lib/fonts';
 import { Color } from 'three';
 import { createCamera, createGame, createStage, gameConfig } from '@zylem/game-lib/core';
 import {
@@ -213,12 +213,12 @@ function createOcclusionStage(method: AmbientOcclusionMethod, label: string) {
 	);
 
 	const caption = createText({
-		font: foundryFonts.text,
+		font: orbitFonts.text,
 		name: 'caption',
 		text: `${label}   Medium   Radius 1.6`,
 		fontSize: 16,
-		fontColor: '#f4f1ea',
-		backgroundColor: '#1c2430',
+		fontColor: '#96eaff',
+		backgroundColor: '#08131c',
 		padding: 8,
 		stickToViewport: true,
 		screenPosition: { x: 0.5, y: 0.06 },

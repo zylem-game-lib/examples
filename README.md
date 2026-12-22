@@ -30,13 +30,13 @@ Select **Menu** or press **Esc** inside a demo to pause. Use **↑** and **↓**
 
 The shared menu can show control hints and a frame counter or resize the bottom bar. **Restart** starts a fresh demo. Pong has settings for effects, volume, key hints and court color. Zuchons keeps its own pause menu.
 
-| Gallery section | Theme | Fonts |
+| Demo | Theme | Fonts |
 | --- | --- | --- |
-| Classic Remakes | Breeze | Breeze and Pop |
-| Game Demos and Basic | Orbit | Orbit and Comet |
-| Tech Demos, Advanced and Misc | Foundry | Foundry and Gauge |
+| Classic remakes (`pong`, `breakout`, `space-invaders`, `asteroids`, `robotron`) | Breeze | Breeze and Pop |
+| FPS | Foundry | Foundry and Gauge |
+| Every other demo | Orbit | Orbit and Comet |
 
-The [gallery UI](src/demos/_shared/demo-ui.ts) selects the theme by section. Add a control hint there for a new example. Demos without a hint show their name.
+The [gallery UI](src/demos/_shared/demo-ui.ts) selects the theme by demo id. FPS is the only Foundry demo. Zuchons keeps its own pause menu. Add a control hint there for a new example. Demos without a hint show their name.
 
 ### Mobile landscape play
 

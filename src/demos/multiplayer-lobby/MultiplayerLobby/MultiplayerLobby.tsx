@@ -10,10 +10,10 @@ import {
   ensureMultiplayerLobbyDeviceId,
   multiplayerLobbyStore,
 } from '../multiplayer-lobby-store';
-import panel from '../../../assets/hud/foundry/window-main.png';
-import button from '../../../assets/hud/foundry/button-primary-normal.png';
-import focused from '../../../assets/hud/foundry/button-primary-focused.png';
-import pressed from '../../../assets/hud/foundry/button-primary-pressed.png';
+import panel from '../../../assets/hud/orbit/window-main.png';
+import button from '../../../assets/hud/orbit/button-primary-normal.png';
+import focused from '../../../assets/hud/orbit/button-primary-focused.png';
+import pressed from '../../../assets/hud/orbit/button-primary-pressed.png';
 import * as styles from './MultiplayerLobby.css';
 
 const SWATCHES: { label: string; u32: number }[] = [

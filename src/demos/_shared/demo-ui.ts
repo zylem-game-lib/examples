@@ -2,14 +2,13 @@ import type { Game } from '@zylem/game-lib/core';
 import type { ExampleConfig } from '../../examples-config';
 import { createInGameMenu, type MenuTheme } from './in-game-menu';
 
-const themes: Record<ExampleConfig['section'], MenuTheme> = {
-	'Classic Remakes': 'breeze',
-	'Game Demos': 'orbit',
-	Basic: 'orbit',
-	'Tech Demos': 'foundry',
-	Advanced: 'foundry',
-	Misc: 'foundry',
-};
+const breezeDemos = new Set(['pong', 'robotron', 'space-invaders', 'breakout', 'asteroids']);
+
+function themeFor(id: string): MenuTheme {
+	if (id === 'fps') return 'foundry';
+	if (breezeDemos.has(id)) return 'breeze';
+	return 'orbit';
+}
 
 const hints: Record<string, string> = {
 	'3d-asteroids': 'Arrows fly   Space fires',
@@ -38,7 +37,7 @@ export function attachDemoUi(game: Game<any>, example: ExampleConfig, restart: (
 	if (example.id === 'zuchons-watch' || example.id === 'pong') return;
 
 	const { root, open } = createInGameMenu(game, {
-		theme: themes[example.section],
+		theme: themeFor(example.id),
 		title: example.name,
 		restart,
 		fields: `

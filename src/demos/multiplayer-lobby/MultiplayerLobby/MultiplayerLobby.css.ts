@@ -18,16 +18,16 @@ export const panel = style({
   maxHeight: '100%',
   overflow: 'auto',
   border: 'solid transparent',
-  borderWidth: '26px 33px',
-  borderImage: 'var(--lobby-panel) 26 33 fill',
-  fontFamily: '"Zylem Gauge", monospace',
+  borderWidth: '23px 34px',
+  borderImage: 'var(--lobby-panel) 23 34 fill',
+  fontFamily: '"Zylem Comet", monospace',
   imageRendering: 'pixelated',
-  color: '#ffedcf',
+  color: '#e1f8ff',
 });
 
 export const title = style({
   margin: '0 0 0.5rem',
-  font: '32px/1.15 "Zylem Foundry Color", monospace',
+  font: '32px/1.15 "Zylem Orbit Color", monospace',
   textAlign: 'center',
 });
 
@@ -46,19 +46,19 @@ export const field = style({
 
 export const label = style({
   fontSize: '16px',
-  color: '#ffbd6b',
+  color: '#96eaff',
 });
 
 export const input = style({
   width: '100%',
   boxSizing: 'border-box',
   padding: '0.5rem 0.65rem',
-  border: '2px solid #716359',
-  background: '#101016',
-  color: '#fff3ed',
+  border: '2px solid #3d7ea6',
+  background: '#101739',
+  color: '#e1f8ff',
   font: 'inherit',
   selectors: {
-    '&:focus': { outline: '2px solid #ffbd6b', outlineOffset: '1px' },
+    '&:focus': { outline: '2px solid #96eaff', outlineOffset: '1px' },
   },
 });
 
@@ -83,8 +83,8 @@ export const swatch = style({
 });
 
 export const swatchActive = style({
-  borderColor: '#fff3ed',
-  boxShadow: '0 0 0 2px #d54419',
+  borderColor: '#e1f8ff',
+  boxShadow: '0 0 0 2px #3d7ea6',
 });
 
 export const enter = style({
@@ -93,16 +93,16 @@ export const enter = style({
   textAlign: 'center',
   marginTop: '0.25rem',
   border: 'solid transparent',
-  borderWidth: '10px 14px',
-  borderImage: 'var(--join-normal) 10 14 fill',
+  borderWidth: '10px 25px',
+  borderImage: 'var(--join-normal) 10 25 fill',
   background: 'transparent',
-  font: '20px/1 "Zylem Gauge", monospace',
+  font: '20px/1 "Zylem Comet", monospace',
   cursor: 'pointer',
-  color: '#fff6dc',
+  color: '#101739',
   selectors: {
     '&:hover, &:focus-visible': { borderImageSource: 'var(--join-focused)' },
     '&:active': { borderImageSource: 'var(--join-pressed)' },
   },
 });
 
-globalStyle(`${input}::placeholder`, { color: '#c3aba0' });
+globalStyle(`${input}::placeholder`, { color: '#7eb8d4' });

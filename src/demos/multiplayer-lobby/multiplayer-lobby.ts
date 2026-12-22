@@ -1,4 +1,4 @@
-import { foundryFonts } from '@zylem/game-lib/fonts';
+import { orbitFonts } from '@zylem/game-lib/fonts';
 /// <reference types="@zylem/assets" />
 
 import { Color, Vector2, Vector3 } from 'three';
@@ -282,11 +282,11 @@ export default function createDemo() {
 		const color = u32ToColor(player.colorU32);
 		const actor: PlayerEntity = playgroundActor('player', color, pos);
 		const nameplate = createText({
-			font: foundryFonts.text,
+			font: orbitFonts.text,
 			text: player.displayName,
 			stickToViewport: false,
 			fontSize: 22,
-			fontColor: '#f5f5f5',
+			fontColor: '#96eaff',
 		});
 
 		const isLocal = player.deviceId.trim() === net.localDeviceId;
@@ -348,7 +348,7 @@ export default function createDemo() {
 		console.error('[multiplayer-lobby]', context, err);
 		if (!netErrorBanner) {
 			netErrorBanner = createText({
-				font: foundryFonts.text,
+				font: orbitFonts.text,
 				text: full,
 				stickToViewport: true,
 				screenPosition: new Vector2(0.5, 0.08),
@@ -384,11 +384,11 @@ export default function createDemo() {
 
 		const actor: PlayerEntity = playgroundActor('player', color, { x: 0, y: 0, z: 0 });
 		const nameplate = createText({
-			font: foundryFonts.text,
+			font: orbitFonts.text,
 			text: displayName,
 			stickToViewport: false,
 			fontSize: 22,
-			fontColor: '#f5f5f5',
+			fontColor: '#96eaff',
 		});
 
 		const eid = OFFLINE_PLAYER_ENTITY_ID;
