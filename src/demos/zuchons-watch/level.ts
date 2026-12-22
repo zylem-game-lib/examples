@@ -13,7 +13,7 @@ import { COIN_TYPE } from './coins';
 import { addCourseHud } from './interface';
 import { controlRunner, hitSeconds } from './runner';
 import type { createSound } from './sound';
-import { createCourseEffects } from './effects';
+import { createCourseEffects, preloadParticleMasks, type ParticleMasks } from './effects';
 import { bindLifeUrn, URN_TYPE, urnSheet } from './power-ups';
 import { loadCourse, prefetchCourse } from './resources';
 
@@ -49,7 +49,7 @@ export function createTrail({ id, background }: Course) {
 		await preloadImages([
 			...tiles.atlases.map(atlas => atlas.image), actorSheet.file, propImage, boxSheet.file, urnSheet.file,
 			...(map.entities.some(e => isEnemy(e.catalog?.typeId)) ? [coveSheet.file] : []),
-			art(character.sheet), art(character.icon),
+			art(character.sheet),
 			backgroundImage, art('coin-icon.png'),
 		]);
 		return map;
@@ -74,7 +74,7 @@ interface CourseOptions {
 }
 
 export function setUpCourse(stage: Stage, { trail, number, name, sound, times, prepareNext, prefetchNext = prepareNext, leave }: CourseOptions) {
-	let prepared: Promise<LevelDocument> | undefined;
+	let prepared: Promise<{ map: LevelDocument; masks: ParticleMasks }> | undefined;
 	let respawn: Vec3;
 	let runner: ZylemSprite | undefined;
 	let effects: ReturnType<typeof createCourseEffects>;
@@ -101,9 +101,9 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 	}
 
 	function prepare() {
-		prepared ??= trail.load().then(map => {
+		prepared ??= Promise.all([trail.load(), preloadParticleMasks()]).then(([map, masks]) => {
 			stage.playLevel(map);
-			return map;
+			return { map, masks };
 		}).catch(error => {
 			prepared = undefined;
 			throw error;
@@ -243,7 +243,6 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 			return '';
 		});
 	stage.onSetup(async ({ me }) => {
-		effects = createCourseEffects(stage);
 		elapsed = times[number - 1] = 0;
 		leaving = false;
 		hurtTime = graceTime = bounceGrace = noticeTime = stunTime = 0;
@@ -255,8 +254,9 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 		setGlobal('level', number);
 		setGlobal('notice', '');
 		try {
-			const map = await prepare();
+			const { map, masks } = await prepare();
 			if (stage.wrappedStage !== me) return;
+			effects = createCourseEffects(stage, masks);
 			if (!map.entities.some(e => e.catalog?.typeId === RUNNER_TYPE && e.pose.position))
 				throw new Error('Missing runner spawn position in ' + name);
 			// Level Builder creates fresh live entities each time a course returns to Play.
@@ -353,8 +353,9 @@ export function setUpCourse(stage: Stage, { trail, number, name, sound, times, p
 				const character = getCharacter(getGlobal<string>('character'));
 				const moveX = runnerControl.getMoveX();
 				const vy = runnerControl.movement.getVerticalVelocity();
-				if (runnerControl.isRunning() && runnerControl.movement.isGrounded() && Math.abs(runner.getVelocity()?.x ?? 0) > 1)
-					effects.run(runner, delta);
+				if (runnerControl.movement.isGrounded()) {
+					effects.run(runner, delta, runner.getVelocity()?.x ?? 0, character.stats.runSpeed);
+				}
 				for (const urn of urns.values()) {
 					if (vy < -1 && urn.stomp(runner)) {
 						runnerControl.movement.bounce(6);

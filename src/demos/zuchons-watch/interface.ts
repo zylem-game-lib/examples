@@ -2,7 +2,7 @@ import type { Stage } from './level';
 import { createRect, type ScreenAnchor } from '@zylem/game-lib/entity';
 import { getGlobal, globalChange } from '@zylem/game-lib/globals';
 import { art } from './art';
-import { getCharacter } from './characters';
+import { createHealthPortrait } from './portraits';
 import { courses } from './courses';
 import { addButton, cream, gold, icon, ink, label, panel } from './skin';
 
@@ -80,19 +80,11 @@ export function addCourseHud(stage: Stage, name: string, time: () => number, box
 
 function addCounters(stage: Stage) {
 	const y = 10;
-	const character = () => getCharacter(getGlobal<string>('character'));
 	const lives = () => String(getGlobal('lives'));
 	const coins = () => `${getGlobal('coins')}/${getGlobal('coinTotal')}`;
 
 	stage.add(() => panel('Counters', 'pearl', 'top-left', 10, y, 150, 42));
-	stage.add(() => {
-		const face = createRect({
-			name: 'zuchon icon', image: art(character().icon),
-			width: 28, height: 28, fillColor: null, pixelArt: true,
-			screenAnchor: 'top-left', screenPosition: [18, y + 7],
-		});
-		return face.onUpdate(globalChange<string>('character', () => face.updateRect({ image: art(character().icon) })));
-	});
+	stage.add(() => createHealthPortrait('zuchon icon', 'character', 20, y + 9));
 	stage.add(() => icon('Heart', 'heart', 'top-left', 46, y + 10));
 	stage.add(() => createRect({
 		name: 'coin icon', image: art('coin-icon.png'), fillColor: null, pixelArt: true,

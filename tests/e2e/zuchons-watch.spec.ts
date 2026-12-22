@@ -614,7 +614,7 @@ test('a Zuchon can land on a box, lift it, and throw it through a crab', async (
 	expect(await textOf(host, 'Lives')).toBe('3');
 });
 
-test('running kicks up dust at the feet and jumping leaves it behind', async ({ page }) => {
+test('dust is ready at entry, grows with speed and stops when jumping', async ({ page }) => {
 	await page.goto('/demos/zuchons-quest?screenshot');
 	const host = await start(page);
 	await host.evaluate(element => (element as ZylemGameElement).game!.pause());
@@ -622,18 +622,30 @@ test('running kicks up dust at the feet and jumping leaves it behind', async ({ 
 		const game = (element as ZylemGameElement).game!;
 		for (let i = 0; i < ticks; i++) game.step(1 / 60);
 		const stage = game.getCurrentStage()!;
-		const dust = stage.getEntityByName('Running dust') as ReturnType<typeof createParticleSystem> | undefined;
-		return { dust: dust?.isPlaying() ? dust.getPosition() : null, player: stage.getEntityByName('Zuchon')!.getPosition()! };
+		const burst = (name: string) => stage.getEntityByName(name) as ReturnType<typeof createParticleSystem>;
+		const dust = ['Running dust', 'Running dust 2', 'Running dust 3', 'Running dust 4'].map(burst);
+		return {
+			ready: [...dust, burst('Wood chips'), burst('Box smoke')].every(effect => !!effect.getSystem()),
+			puffs: dust.filter(effect => effect.isPlaying()).map(effect => ({
+				...effect.getPosition()!, scale: effect.getSystem()!.scale.x,
+			})),
+			player: stage.getEntityByName('Zuchon')!.getPosition()!,
+		};
 	}, ticks);
+	expect(await step(2)).toMatchObject({ ready: true, puffs: [] });
 	await page.keyboard.down('ArrowRight');
-	expect((await step(10)).dust).toBeNull();
+	const walking = await step(7);
+	expect(walking.puffs).toHaveLength(1);
+	expect(walking.puffs[0]!.scale).toBeGreaterThan(0);
+	expect(walking.puffs[0]!.scale).toBeLessThan(0.4);
 	await page.keyboard.down('Shift');
-	const running = await step(9);
-	expect(running.dust).toBeTruthy();
-	expect(running.dust!.x).toBeLessThan(running.player.x);
-	expect(running.dust!.y).toBeCloseTo(running.player.y - 0.56, 1);
+	const running = await step(7);
+	const sprint = running.puffs.find(puff => puff.scale > 0.9);
+	expect(sprint).toBeDefined();
+	expect(sprint!.x).toBeLessThan(running.player.x);
+	expect(sprint!.y).toBeCloseTo(running.player.y - 0.56, 1);
 	await page.keyboard.down('ArrowUp');
-	expect((await step(23)).dust).toBeNull();
+	expect((await step(23)).puffs).toHaveLength(0);
 });
 
 test('a thrown box can break an urn from a distance without claiming the flame', async ({ page }) => {
@@ -663,7 +675,14 @@ test('a thrown box can break an urn from a distance without claiming the flame',
 	})).toBe(false);
 	expect(await textOf(host, 'Lives')).toBe('3');
 	await page.keyboard.down('ArrowLeft');
-	await step(42);
+	// The first movement tick can vary. Walk to the broken urn before checking the pickup.
+	await host.evaluate(element => {
+		const game = (element as ZylemGameElement).game!;
+		const stage = game.getCurrentStage()!;
+		const runner = stage.getEntityByName('Zuchon')!;
+		const urnX = stage.getEntityByName('life-urn-1')!.getPosition()!.x;
+		for (let i = 0; i < 60 && runner.getPosition()!.x > urnX; i++) game.step(1 / 60);
+	});
 	await page.keyboard.up('ArrowLeft');
 	expect(await textOf(host, 'Lives')).toBe('4');
 });
@@ -1148,12 +1167,35 @@ test('character select shows only Captain, Princess, and Zoot Suit Rival and rem
 			? (['captain', 'princess', 'zoot-suit-rival'] as const)
 				.find(id => ((element as ZylemGameElement).game!.getCurrentStage()!.getEntityByName('Card ' + id) as ZylemRect).options.strokeWidth === 3)
 			: null);
-	const courseHeroAssets = () => host.evaluate(element => {
+	const preview = (id: string) => host.evaluate((element, id) => {
+		const stage = (element as ZylemGameElement).game!.getCurrentStage()!;
+		const portrait = stage.getEntityByName('Preview ' + id) as ZylemSprite;
+		const sprite = portrait.group!.getObjectByProperty('isSprite', true) as Sprite;
+		const { offset } = sprite.material.map!;
+		return {
+			sheet: portrait.options.sheet!.file,
+			column: Math.round(offset.x * 6),
+			row: 3 - Math.round(offset.y * 4),
+		};
+	}, id);
+	const courseHeroAssets = (column: number) => host.evaluate(async (element, column) => {
 		const stage = (element as ZylemGameElement).game!.getCurrentStage()!;
 		const runner = stage.getEntityByName('Zuchon') as ZylemSprite;
 		const icon = stage.getEntityByName('zuchon icon') as ZylemRect;
-		return { sheet: runner.options.sheet?.file, icon: icon.options.image };
-	});
+		const sheet = new Image();
+		sheet.src = '/beacon-run/ui/zuchon-portraits-animated.png';
+		await sheet.decode();
+		const canvas = document.createElement('canvas');
+		canvas.width = canvas.height = 24;
+		const ctx = canvas.getContext('2d')!;
+		ctx.imageSmoothingEnabled = false;
+		ctx.drawImage(sheet, column * 64, 0, 64, 64, 0, 0, 24, 24);
+		return {
+			sheet: runner.options.sheet?.file,
+			size: [icon.getWidth(), icon.getHeight()],
+			restingFace: icon.options.image === canvas.toDataURL(),
+		};
+	}, column);
 
 	// Removed characters should not exist on character select.
 	for (const removed of ['green-astronaut', 'pachuca', 'purple-astronaut']) {
@@ -1163,9 +1205,20 @@ test('character select shows only Captain, Princess, and Zoot Suit Rival and rem
 
 	await expect.poll(selectedCharacter).toBe('captain');
 	await expect.poll(() => textOf(host, 'Character summary')).toContain('Breaks blocks');
+	for (const [id, column] of [['captain', 0], ['princess', 3], ['zoot-suit-rival', 1]] as const) {
+		const { x, y } = await entityCenter(host, 'Card ' + id);
+		await page.mouse.move(x, y);
+		await expect.poll(() => preview(id)).toEqual({
+			sheet: expect.stringContaining('zuchon-portraits-animated.png'), column, row: 3,
+		});
+		await page.mouse.move(x, y - 110);
+		await expect.poll(async () => (await preview(id)).row).not.toBe(3);
+	}
+	expect(await selectedCharacter()).toBe('captain');
 	// Navigate single 1x3 row by keyboard: Captain -> Princess -> Zoot Suit Rival -> wraps to Captain.
 	await page.keyboard.press('ArrowRight', { delay: 80 });
 	await expect.poll(selectedCharacter).toBe('princess');
+	await expect.poll(async () => (await preview('princess')).row).toBe(3);
 	await expect.poll(() => textOf(host, 'Character summary')).toContain('Floaty fall');
 	await page.keyboard.press('ArrowRight', { delay: 80 });
 	await expect.poll(selectedCharacter).toBe('zoot-suit-rival');
@@ -1180,9 +1233,10 @@ test('character select shows only Captain, Princess, and Zoot Suit Rival and rem
 	await expect.poll(() => textOf(host, 'Course')).toBe('1 / Harbor Approach');
 	await interactive(host);
 
-	const harborAssets = await courseHeroAssets();
+	const harborAssets = await courseHeroAssets(3);
 	expect(harborAssets.sheet).toContain('zuchon-princess.png');
-	expect(harborAssets.icon).toContain('zuchon-princess-icon.png');
+	expect(harborAssets.size).toEqual([24, 24]);
+	expect(harborAssets.restingFace).toBe(true);
 
 	// Returning through the title keeps Princess selected for the next run.
 	await reach(host, 'harbor-gate');
@@ -1198,9 +1252,9 @@ test('character select shows only Captain, Princess, and Zoot Suit Rival and rem
 	await clickButton(page, host, 'Start');
 	await expect.poll(() => textOf(host, 'Course')).toBe('1 / Harbor Approach');
 	await interactive(host);
-	const replayAssets = await courseHeroAssets();
+	const replayAssets = await courseHeroAssets(1);
 	expect(replayAssets.sheet).toContain('zuchon-zoot-suit-rival.png');
-	expect(replayAssets.icon).toContain('zuchon-zoot-suit-rival-icon.png');
+	expect(replayAssets.restingFace).toBe(true);
 });
 
 async function measureHorizontalSpeed(page: Page, host: Locator, moveKey: string, run: boolean) {

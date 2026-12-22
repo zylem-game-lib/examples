@@ -1,8 +1,7 @@
 import { createCamera, Perspectives, type createStage } from '@zylem/game-lib/core';
-import { createSprite } from '@zylem/game-lib/entity';
 import { getGlobal, globalChange, setGlobal } from '@zylem/game-lib/globals';
-import { createCharacterSheet } from './art';
-import { characters, getCharacter, zuchonAnimations, type CharacterId } from './characters';
+import { createPortrait } from './portraits';
+import { characters, getCharacter, type CharacterId } from './characters';
 import { notice } from './interface';
 import { addButton, gold, ink, label, panel, surface } from './skin';
 
@@ -21,7 +20,10 @@ export function createCharacterSelectCamera() {
 }
 
 export function setupCharacterSelectStage(stage: Stage, onStart: () => void) {
+	let focus: CharacterId | undefined;
+
 	function select(id: CharacterId) {
+		focus = id;
 		setGlobal('character', id);
 	}
 
@@ -51,21 +53,17 @@ export function setupCharacterSelectStage(stage: Stage, onStart: () => void) {
 					strokeColor: active ? gold : null, strokeWidth: active ? 3 : 0, radius: 10,
 				});
 			};
-			return card.hoverArea({ onClick: () => select(character.id) })
+			return card.hoverArea({
+				onEnter: () => { focus = character.id; },
+				onLeave: () => { if (focus === character.id) focus = undefined; },
+				onClick: () => select(character.id),
+			})
 				.onSetup(() => refresh(isSelected(getGlobal<string>('character'))))
 				.onUpdate(globalChange<string>('character', id => refresh(isSelected(id))));
 		});
 
-		stage.add(() => createSprite({
-			name: 'Preview ' + character.id,
-			position: { x: dx, y: -dy + 9, z: 0 },
-			sheet: createCharacterSheet(character),
-			size: { x: 60, y: 60, z: 1 },
-			animations: zuchonAnimations,
-		}).onUpdate(({ me, delta }) => {
-			const active = getCharacter(getGlobal<string>('character')).id === character.id;
-			me.setAnimation(active ? 'run' : 'idle', delta);
-		}));
+		stage.add(() => createPortrait(character.id, dx, dy,
+			() => focus === character.id));
 
 		stage.add(() => {
 			const isSelected = (id?: string) => getCharacter(id).id === character.id;
@@ -81,12 +79,10 @@ export function setupCharacterSelectStage(stage: Stage, onStart: () => void) {
 				selected ? ink : gold,
 				2,
 			);
-			return nameText
-				.hoverArea({ onClick: () => select(character.id) })
-				.onUpdate(globalChange<string>('character', id => {
-					nameText.options.fontColor = isSelected(id) ? ink : gold;
-					nameText.updateText(character.name);
-				}));
+			return nameText.onUpdate(globalChange<string>('character', id => {
+				nameText.options.fontColor = isSelected(id) ? ink : gold;
+				nameText.updateText(character.name);
+			}));
 		});
 	});
 
@@ -100,6 +96,7 @@ export function setupCharacterSelectStage(stage: Stage, onStart: () => void) {
 	let lastX = 0;
 	let lastY = 0;
 	stage.onSetup(() => {
+		focus = undefined;
 		lastX = 0;
 		lastY = 0;
 	});

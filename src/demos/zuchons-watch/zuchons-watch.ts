@@ -2,7 +2,8 @@ import { createGame, createStage } from '@zylem/game-lib/core';
 import { setGlobal } from '@zylem/game-lib/globals';
 import { Color } from 'three';
 import { registerCoastActors } from './actors';
-import { art, characterImageUrls, preloadImages, questCursor } from './art';
+import { art, preloadImages, questCursor } from './art';
+import { preloadPortraits } from './portraits';
 import { createCharacterSelectCamera, setupCharacterSelectStage } from './character-select';
 import { defaultCharacterId } from './characters';
 import { addResultMenu, addSoundButton } from './interface';
@@ -95,7 +96,7 @@ export default function createDemo() {
 		setGlobal('notice', '');
 		try {
 			if (current === youWin) await changeStage(title);
-			else await changeStage(characterSelect, () => preloadImages(characterImageUrls()));
+			else await changeStage(characterSelect, preloadPortraits);
 		} catch (error) {
 			if (game.getCurrentStage() !== current) return;
 			const destination = current === youWin ? 'title screen' : 'Character Select';

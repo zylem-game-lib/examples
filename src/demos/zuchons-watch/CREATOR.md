@@ -30,7 +30,7 @@ Hold **↓** or **S** on the ground to duck under a passing seagull. On touchscr
 
 Harbor Approach has one **life urn**. Stomp it or throw a box at it. Touch the green flame to gain one life, even if you already have three. The shards stay behind.
 
-Running on the ground leaves a short dust trail. A box that hits an enemy or an intact urn bursts into wood chips and smoke. A missed throw leaves the box available to use again.
+Walking raises small puffs of dust. The faster you move along the ground, the larger and more frequent the puffs become. A box that hits an enemy or an intact urn bursts into wood chips and smoke. A missed throw leaves the box available to use again.
 
 Each Zuchon uses nine rows of six 64 × 64 frames. `src/characters.ts` defines the timings and crate grips. `src/runner.ts` attaches the separate 24 × 24 `zuchon-box.png` at 150 ms into pickup and releases it 240 ms into the throw. The original crate tile remains in `quest-props.png` for the level editor.
 

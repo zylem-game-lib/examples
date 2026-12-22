@@ -1,7 +1,7 @@
 import type { SpriteSheet } from '@zylem/game-lib/entity';
 import type { SpriteCursorConfig } from '@zylem/game-lib/input';
 import { ImageLoader } from 'three';
-import { characters, zuchonFrames, zuchonSheetSpec, type CharacterDefinition } from './characters';
+import { zuchonFrames, zuchonSheetSpec, type CharacterDefinition } from './characters';
 import { art } from './resources';
 export { art } from './resources';
 
@@ -44,9 +44,6 @@ export function createCharacterSheet(character: CharacterDefinition): SpriteShee
 		filter: 'nearest',
 	};
 }
-
-export const characterImageUrls = () =>
-	characters.flatMap(character => [art(character.sheet), art(character.icon)]);
 
 // Keep shared actor sheets and backdrops warm between courses.
 const decoded = new Map<string, Promise<void>>();

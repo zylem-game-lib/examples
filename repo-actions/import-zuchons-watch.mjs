@@ -33,7 +33,7 @@ async function api(path, method, body) {
 	return response.json();
 }
 
-for (const name of ['zuchons-watch', 'courses', 'level', 'interface', 'skin', 'pause', 'title-screen', 'character-select', 'characters', 'runner', 'effects', 'power-ups', 'actors', 'art', 'coins', 'names', 'sound']) {
+for (const name of ['zuchons-watch', 'courses', 'level', 'interface', 'skin', 'pause', 'title-screen', 'character-select', 'portraits', 'characters', 'runner', 'effects', 'power-ups', 'actors', 'art', 'coins', 'names', 'sound']) {
 	files.set('src/' + (name === 'zuchons-watch' ? 'game' : name) + '.ts', await readFile(new URL(name + '.ts', source), 'utf8'));
 }
 files.set('README.md', await readFile(new URL('CREATOR.md', source), 'utf8'));
