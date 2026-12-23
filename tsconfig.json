@@ -19,7 +19,12 @@
     "noEmit": true,
     "types": ["node", "vite/client", "vite-plugin-glsl/ext"],
     "paths": {
-      "@examples/*": ["./src/*"]
+      "@examples/*": ["./src/*"],
+      // Linked Zylem packages must share the app's Three.js and fracture types.
+      "three": ["./node_modules/@types/three/build/three.module.d.ts"],
+      "three/webgpu": ["./node_modules/@types/three/build/three.webgpu.d.ts"],
+      "three/tsl": ["./node_modules/@types/three/build/three.tsl.d.ts"],
+      "@dgreenheck/three-pinata": ["./node_modules/@dgreenheck/three-pinata"]
     }
   },
   "include": ["src", "repo-actions", "vite.config.ts", "index.html"],
