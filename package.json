@@ -1,7 +1,7 @@
 {
   "name": "@zylem/examples",
   "private": true,
-  "version": "0.5.12",
+  "version": "0.5.13",
   "type": "module",
   "description": "Example applications and playground for the Zylem game framework.",
   "license": "MIT",
@@ -45,7 +45,7 @@
     "@zylem/behaviors": "^0.9.12",
     "@zylem/bridge": "^0.10.4",
     "@zylem/editor": "0.10.6",
-    "@zylem/game-lib": "^0.12.14",
+    "@zylem/game-lib": "^0.12.15",
     "@zylem/shaders": "^0.8.11",
     "@zylem/ui": "^0.9.14",
     "comlink": "^4.4.2",
