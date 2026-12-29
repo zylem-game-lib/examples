@@ -10,7 +10,7 @@ overrides:
   '@dimforge/rapier3d-compat': 0.11.2
 
 patchedDependencies:
-  '@zylem/ui@0.9.15':
+  '@zylem/ui@0.9.16':
     hash: d0681c3a914abbb769fc65ed0ddb8b3bac65faa4cd37aa6305da3c67d45f9985
     path: patches/ui-0.9.12.patch
 
@@ -34,8 +34,8 @@ importers:
         specifier: ^0.10.7
         version: 0.10.7
       '@zylem/editor':
-        specifier: 0.10.9
-        version: 0.10.9(@zylem/game-lib@0.12.18(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2))
+        specifier: 0.10.10
+        version: 0.10.10(@zylem/game-lib@0.12.18(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2))
       '@zylem/game-lib':
         specifier: ^0.12.18
         version: 0.12.18(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2)
@@ -43,8 +43,8 @@ importers:
         specifier: ^0.8.11
         version: 0.8.11(three@0.188.0)
       '@zylem/ui':
-        specifier: ^0.9.15
-        version: 0.9.15(patch_hash=d0681c3a914abbb769fc65ed0ddb8b3bac65faa4cd37aa6305da3c67d45f9985)(solid-js@1.9.14)
+        specifier: ^0.9.16
+        version: 0.9.16(patch_hash=d0681c3a914abbb769fc65ed0ddb8b3bac65faa4cd37aa6305da3c67d45f9985)(solid-js@1.9.14)
       comlink:
         specifier: ^4.4.2
         version: 4.4.2
@@ -1446,11 +1446,11 @@ packages:
   '@zylem/bridge@0.10.7':
     resolution: {integrity: sha512-EjDqkN8v645W7dKAbjupOCx51aqIkZ/wc3LD8FazDhU7jLZ22EHDtPycGiry5+LYZuwPLpl17Pey/EfCv5ygwA==}
 
-  '@zylem/editor@0.10.9':
-    resolution: {integrity: sha512-CMXhb2u/UWqX0Tda3FSp1mnuZNTkbcSL5Bch6LlIlbRZzK3L3QbvpxgZCZjxi5AGndndXaA/o/q4FBozy2+jWw==}
+  '@zylem/editor@0.10.10':
+    resolution: {integrity: sha512-F1Y4LJnV/elkXXyiWGsaYs48Vv0x8soKTL4Y8IBjsTQm65CANre+azh8XUDyK0mdR1jxTa6c2eXaFJfxgRS2lw==}
     engines: {node: '>=22.12.0', pnpm: '>=10.32.1'}
     peerDependencies:
-      '@zylem/game-lib': ^0.12.17
+      '@zylem/game-lib': ^0.12.18
 
   '@zylem/game-lib@0.12.18':
     resolution: {integrity: sha512-YeqeW8WIv/iZ8oOS0KbGzNvWfQGJvgEF4k/iPXZP/ZLxVU6/3JxgzTf6UXlQHA2I7WolwNtD8WmjZR0IABhpNw==}
@@ -1470,8 +1470,8 @@ packages:
     peerDependencies:
       three: 0.188.0
 
-  '@zylem/ui@0.9.15':
-    resolution: {integrity: sha512-HkXYSx/8xXgGwNQ7ux6+FDj5B/xli90qtEvMgOKG6gA2DWxmv0cuBKdmiLxQ1ugHigdMysAWJkwL4xjz4fQxvw==}
+  '@zylem/ui@0.9.16':
+    resolution: {integrity: sha512-uQiLfRqAywKvZ0ome1+mzmSo2NeshBBrJoWGhSqnncYHwL3fJaJ3nOaPtS40BQfeIehqxpl0qrZHCkG5Q1y88Q==}
     engines: {node: '>=22.12.0', pnpm: '>=10.32.1'}
     peerDependencies:
       solid-js: ^1.9.9
@@ -3276,13 +3276,13 @@ snapshots:
 
   '@zylem/bridge@0.10.7': {}
 
-  '@zylem/editor@0.10.9(@zylem/game-lib@0.12.18(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2))':
+  '@zylem/editor@0.10.10(@zylem/game-lib@0.12.18(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2))':
     dependencies:
       '@kobalte/core': 0.13.15(solid-js@1.9.14)
       '@solidjs/router': 0.14.10(solid-js@1.9.14)
       '@zylem/bridge': 0.10.7
       '@zylem/game-lib': 0.12.18(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2)
-      '@zylem/ui': 0.9.15(patch_hash=d0681c3a914abbb769fc65ed0ddb8b3bac65faa4cd37aa6305da3c67d45f9985)(solid-js@1.9.14)
+      '@zylem/ui': 0.9.16(patch_hash=d0681c3a914abbb769fc65ed0ddb8b3bac65faa4cd37aa6305da3c67d45f9985)(solid-js@1.9.14)
       lucide-solid: 1.96.0(solid-js@1.9.14)
       solid-js: 1.9.14
       valtio: 2.3.2
@@ -3331,7 +3331,7 @@ snapshots:
       three: 0.188.0
       tsl-textures: 3.0.5
 
-  '@zylem/ui@0.9.15(patch_hash=d0681c3a914abbb769fc65ed0ddb8b3bac65faa4cd37aa6305da3c67d45f9985)(solid-js@1.9.14)':
+  '@zylem/ui@0.9.16(patch_hash=d0681c3a914abbb769fc65ed0ddb8b3bac65faa4cd37aa6305da3c67d45f9985)(solid-js@1.9.14)':
     dependencies:
       '@kobalte/core': 0.13.15(solid-js@1.9.14)
       '@vanilla-extract/css': 1.21.2
