@@ -44,10 +44,10 @@
     "@zylem/assets": "^0.1.1",
     "@zylem/behaviors": "^0.9.12",
     "@zylem/bridge": "^0.10.7",
-    "@zylem/editor": "0.10.10",
-    "@zylem/game-lib": "^0.12.18",
+    "@zylem/editor": "0.10.11",
+    "@zylem/game-lib": "^0.12.19",
     "@zylem/shaders": "^0.8.11",
-    "@zylem/ui": "^0.9.16",
+    "@zylem/ui": "^0.9.17",
     "comlink": "^4.4.2",
     "howler": "^2.2.4",
     "nanoid": "^5.1.5",
@@ -72,9 +72,6 @@
     "wrangler": "4.162.0"
   },
   "pnpm": {
-    "patchedDependencies": {
-      "@zylem/ui@0.9.16": "patches/ui-0.9.12.patch"
-    },
     "overrides": {
       "three": "0.188.0",
       "@types/three": "0.188.0",
