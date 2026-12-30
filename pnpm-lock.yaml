@@ -29,8 +29,8 @@ importers:
         specifier: ^0.10.7
         version: 0.10.7
       '@zylem/editor':
-        specifier: 0.10.11
-        version: 0.10.11(@zylem/game-lib@0.12.19(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2))
+        specifier: 0.10.12
+        version: 0.10.12(@zylem/game-lib@0.12.19(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2))
       '@zylem/game-lib':
         specifier: ^0.12.19
         version: 0.12.19(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2)
@@ -38,8 +38,8 @@ importers:
         specifier: ^0.8.11
         version: 0.8.11(three@0.188.0)
       '@zylem/ui':
-        specifier: ^0.9.17
-        version: 0.9.17(solid-js@1.9.14)
+        specifier: ^0.9.19
+        version: 0.9.19(solid-js@1.9.14)
       comlink:
         specifier: ^4.4.2
         version: 4.4.2
@@ -1441,8 +1441,8 @@ packages:
   '@zylem/bridge@0.10.7':
     resolution: {integrity: sha512-EjDqkN8v645W7dKAbjupOCx51aqIkZ/wc3LD8FazDhU7jLZ22EHDtPycGiry5+LYZuwPLpl17Pey/EfCv5ygwA==}
 
-  '@zylem/editor@0.10.11':
-    resolution: {integrity: sha512-V2RyHroKHdg3MmVTGITp8JK2MNO1J4xGkSCokbnkR2xOVjByk14ADD8QQ23iAVqcSDkZHzIdjlUA55CyVA75+w==}
+  '@zylem/editor@0.10.12':
+    resolution: {integrity: sha512-fk5OrshMlhcuWuUHoKk2THJ5ZqWeC5An8mfim6IftFjECGtrqjxKjt/1aVlYHkkbqcZmotrCkjsM+yQTrAJTtw==}
     engines: {node: '>=22.12.0', pnpm: '>=10.32.1'}
     peerDependencies:
       '@zylem/game-lib': ^0.12.19
@@ -1465,8 +1465,8 @@ packages:
     peerDependencies:
       three: 0.188.0
 
-  '@zylem/ui@0.9.17':
-    resolution: {integrity: sha512-70/PKAocUL8zAfezpO4IHg4OzjpTqor6W4z0tPIUyHpMm8+hph8fgKFUCOahdSEbtZJk430oC/OHRL0An/QUuA==}
+  '@zylem/ui@0.9.19':
+    resolution: {integrity: sha512-9x+J6URYOZTXGbuuH4m/ewGNi3ERZQj5/8L9WaoEOJiN/9laGAQFOEiufsH2HxaEc1GjJzXThmxVq2Vkbx4iGQ==}
     engines: {node: '>=22.12.0', pnpm: '>=10.32.1'}
     peerDependencies:
       solid-js: ^1.9.9
@@ -3271,13 +3271,13 @@ snapshots:
 
   '@zylem/bridge@0.10.7': {}
 
-  '@zylem/editor@0.10.11(@zylem/game-lib@0.12.19(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2))':
+  '@zylem/editor@0.10.12(@zylem/game-lib@0.12.19(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2))':
     dependencies:
       '@kobalte/core': 0.13.15(solid-js@1.9.14)
       '@solidjs/router': 0.14.10(solid-js@1.9.14)
       '@zylem/bridge': 0.10.7
       '@zylem/game-lib': 0.12.19(@types/three@0.188.0)(howler@2.2.4)(nanoid@5.1.16)(playcanvas@2.23.3)(three@0.188.0)(valtio@2.3.2)
-      '@zylem/ui': 0.9.17(solid-js@1.9.14)
+      '@zylem/ui': 0.9.19(solid-js@1.9.14)
       lucide-solid: 1.96.0(solid-js@1.9.14)
       solid-js: 1.9.14
       valtio: 2.3.2
@@ -3326,7 +3326,7 @@ snapshots:
       three: 0.188.0
       tsl-textures: 3.0.5
 
-  '@zylem/ui@0.9.17(solid-js@1.9.14)':
+  '@zylem/ui@0.9.19(solid-js@1.9.14)':
     dependencies:
       '@kobalte/core': 0.13.15(solid-js@1.9.14)
       '@vanilla-extract/css': 1.21.2
