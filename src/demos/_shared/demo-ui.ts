@@ -1,4 +1,5 @@
 import type { Game } from '@zylem/game-lib/core';
+import { getZylemEditorElement } from '../../editor-host';
 import type { ExampleConfig } from '../../examples-config';
 import { createInGameMenu, type MenuTheme } from './in-game-menu';
 
@@ -23,6 +24,7 @@ const hints: Record<string, string> = {
 	'line-demo': 'Point at the curve',
 	'virtual-touch-ball': 'A palette   B shader',
 	'jumper-2d': 'Arrows move   Z jump   X dash',
+	'radio-dialog': 'Enter advances   ← → choose',
 	'screen-wrap': '← → turn   ↑ thrust   ↓ brake',
 	'third-person-test': 'Arrows move   Space jumps',
 	'multiplayer-lobby': 'WASD move   Z jumps',
@@ -35,6 +37,21 @@ const hints: Record<string, string> = {
 export function attachDemoUi(game: Game<any>, example: ExampleConfig, restart: () => void) {
 	// Both games provide their own in-world menu triggers and settings.
 	if (example.id === 'zuchons-watch' || example.id === 'pong') return;
+
+	// The desktop inspector covers the dialog choices. Restore it on exit.
+	if (example.id === 'radio-dialog') {
+		const editor = getZylemEditorElement();
+		let restore = false;
+		game.onSetup(() => {
+			if (editor?.isPanelOpen()) {
+				restore = true;
+				editor.closePanel();
+			}
+		});
+		game.onDestroy(() => {
+			if (restore) editor?.openPanel();
+		});
+	}
 
 	const { root, open } = createInGameMenu(game, {
 		theme: themeFor(example.id),
@@ -66,6 +83,7 @@ export function attachDemoUi(game: Game<any>, example: ExampleConfig, restart: (
 		bar.className = 'corner';
 	}
 	if (example.id === 'virtual-touch-ball') bar.className = 'touch';
+	if (example.id === 'radio-dialog') bar.className = 'above-dialog';
 	bar.innerHTML = `
 		<button class="primary" aria-label="Menu" aria-keyshortcuts="Escape">Menu</button>
 		<span></span><output hidden></output>`;

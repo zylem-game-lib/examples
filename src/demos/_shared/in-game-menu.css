@@ -273,6 +273,10 @@ aside button::before {
 	aside.touch { top: 48px; bottom: auto; }
 }
 
+@container (max-height: 540px) {
+	aside.above-dialog { top: 4px; bottom: auto; }
+}
+
 @container (max-height: 380px) {
 	aside { bottom: 2px; }
 	aside span { display: none; }

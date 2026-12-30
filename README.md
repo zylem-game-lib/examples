@@ -44,6 +44,12 @@ On a phone or tablet, rotate an active demo into landscape to hide the bottom me
 
 Tap **Show menu** in the upper-right corner to access the demos or editor, then **Hide menu** to return to play. Rotating back to portrait restores the bottom bar. Rotation keeps the current game running; the home screen keeps its browsing controls in either orientation.
 
+### Radio Dialog
+
+Open **Game Demos → [Radio Dialog](http://localhost:9001/demos/radio-dialog)** to answer Nova's call. Click or tap a reply, or press Enter to reveal the message and again to advance. Use the left and right arrows to select a reply. Choose **Replay** to try the other ending.
+
+The [demo source](src/demos/radio-dialog/radio-dialog.ts) uses `createDialog` from `@zylem/game-lib/cinematics`. The [panel tiles](src/demos/radio-dialog/panel.png) form a 3 × 3 sheet. The edges and center repeat while the four corners stay fixed. The portrait, animated signal icon, speaker, message and buttons each have their own entrance and exit transitions.
+
 ### Zuchons
 
 Open **Game Demos → Zuchons**. Click or tap the title screen or press Enter, then choose Captain, Princess or Zoot Suit Rival and select **Start**. Move with ←/→ or A/D, hold Shift to run and hold ↑ or Space for a higher jump. On touchscreens, use the stick and **Jump**, **Run** and **Box** buttons. Press M to toggle sound, or use **Sound** from Character Select onward. [Play locally](http://localhost:9001/demos/zuchons-quest)

@@ -70,6 +70,7 @@ const PREDEFINED_ORDER = {
 	],
 	'Game Demos': [
 		'zuchons-watch',
+		'radio-dialog',
 		'3d-asteroids',
 		'3d-space-invaders',
 	],

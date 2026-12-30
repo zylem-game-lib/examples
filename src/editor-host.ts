@@ -1,4 +1,5 @@
 export interface ZylemEditorHostElement extends HTMLElement {
+	isPanelOpen: () => boolean;
 	openPanel: () => void;
 	closePanel: () => void;
 	togglePanel: () => void;
