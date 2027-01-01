@@ -44,7 +44,7 @@
     "@zylem/assets": "^0.1.1",
     "@zylem/behaviors": "^0.9.12",
     "@zylem/bridge": "^0.10.7",
-    "@zylem/editor": "0.10.12",
+    "@zylem/editor": "0.10.13",
     "@zylem/game-lib": "^0.12.20",
     "@zylem/shaders": "^0.8.11",
     "@zylem/ui": "^0.9.19",
